@@ -1,5 +1,5 @@
 diff --git a/source/MRMesh/MRAffineXf.h b/source/MRMesh/MRAffineXf.h
-index b2b1209..d4ced0c 100644
+index 05fa540..907d030 100644
 --- a/source/MRMesh/MRAffineXf.h
 +++ b/source/MRMesh/MRAffineXf.h
 @@ -2,7 +2,7 @@
@@ -12,12 +12,12 @@ index b2b1209..d4ced0c 100644
  
  #if MR_COMPILING_ANY_BINDINGS
 diff --git a/source/MRMesh/MRBitSet.h b/source/MRMesh/MRBitSet.h
-index 246eddb..08a9a84 100644
+index aaabad4..d94b6f6 100644
 --- a/source/MRMesh/MRBitSet.h
 +++ b/source/MRMesh/MRBitSet.h
-@@ -6,7 +6,7 @@
- #include "MRVector.h"
+@@ -8,7 +8,7 @@
  #include "MRPch/MRBindingMacros.h"
+ #include <atomic>
  #include <functional>
 -#include <iosfwd>
 +#include <iostream>
@@ -25,11 +25,11 @@ index 246eddb..08a9a84 100644
  
  namespace MR
 diff --git a/source/MRMesh/MRBox.h b/source/MRMesh/MRBox.h
-index 9f728b7..d4efa96 100644
+index ec0bd80..66aa5e5 100644
 --- a/source/MRMesh/MRBox.h
 +++ b/source/MRMesh/MRBox.h
-@@ -6,7 +6,7 @@
- #include "MRVectorTraits.h"
+@@ -7,7 +7,7 @@
+ #include "MRNextUpDown.h"
  #include <algorithm>
  #include <cassert>
 -#include <iosfwd>
@@ -38,7 +38,7 @@ index 9f728b7..d4efa96 100644
  #include <type_traits>
  
 diff --git a/source/MRMesh/MRLine.h b/source/MRMesh/MRLine.h
-index 318009c..89feab0 100644
+index bf6d47b..9668123 100644
 --- a/source/MRMesh/MRLine.h
 +++ b/source/MRMesh/MRLine.h
 @@ -1,7 +1,7 @@
@@ -77,7 +77,7 @@ index 2af8726..ff144cb 100644
  namespace MR
  {
 diff --git a/source/MRMesh/MRMatrix4.h b/source/MRMesh/MRMatrix4.h
-index 1ca164d..d619681 100644
+index 50cd729..66eb750 100644
 --- a/source/MRMesh/MRMatrix4.h
 +++ b/source/MRMesh/MRMatrix4.h
 @@ -3,7 +3,7 @@
@@ -116,7 +116,7 @@ index 597e773..bf9b397 100644
  namespace MR
  {
 diff --git a/source/MRMesh/MRTriPoint.h b/source/MRMesh/MRTriPoint.h
-index b3dd964..3bb261f 100644
+index 3b69400..1fa86ff 100644
 --- a/source/MRMesh/MRTriPoint.h
 +++ b/source/MRMesh/MRTriPoint.h
 @@ -3,7 +3,7 @@
@@ -129,7 +129,7 @@ index b3dd964..3bb261f 100644
  namespace MR
  {
 diff --git a/source/MRMesh/MRVector2.h b/source/MRMesh/MRVector2.h
-index df7f1ac..aefa6a3 100644
+index caed0a4..80259b6 100644
 --- a/source/MRMesh/MRVector2.h
 +++ b/source/MRMesh/MRVector2.h
 @@ -7,7 +7,7 @@
@@ -142,7 +142,7 @@ index df7f1ac..aefa6a3 100644
  
  namespace MR
 diff --git a/source/MRMesh/MRVector3.h b/source/MRMesh/MRVector3.h
-index 75b9b48..0456fae 100644
+index 795d9bf..7a2c3a6 100644
 --- a/source/MRMesh/MRVector3.h
 +++ b/source/MRMesh/MRVector3.h
 @@ -8,7 +8,7 @@
@@ -155,7 +155,7 @@ index 75b9b48..0456fae 100644
  #if MR_HAS_REQUIRES
  #include <concepts>
 diff --git a/source/MRMesh/MRVector4.h b/source/MRMesh/MRVector4.h
-index 135d932..3604646 100644
+index ea8817a..d156933 100644
 --- a/source/MRMesh/MRVector4.h
 +++ b/source/MRMesh/MRVector4.h
 @@ -1,7 +1,7 @@

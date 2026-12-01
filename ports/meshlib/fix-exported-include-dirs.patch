@@ -1,8 +1,8 @@
 diff --git a/source/MRIOExtras/CMakeLists.txt b/source/MRIOExtras/CMakeLists.txt
-index 8c718cb..c7e727b 100644
+index f5cc823..cd8ec37 100644
 --- a/source/MRIOExtras/CMakeLists.txt
 +++ b/source/MRIOExtras/CMakeLists.txt
-@@ -32,6 +32,14 @@ target_link_libraries(${PROJECT_NAME}
+@@ -33,6 +33,14 @@ target_link_libraries(${PROJECT_NAME}
      MRMesh
  )
  
@@ -17,15 +17,15 @@ index 8c718cb..c7e727b 100644
  IF(NOT MRIOEXTRAS_NO_XML)
    target_link_libraries(${PROJECT_NAME} PRIVATE tinyxml2)
  ENDIF()
-@@ -46,6 +54,8 @@ ENDIF()
- IF(NOT MRIOEXTRAS_NO_E57)
+@@ -56,6 +64,8 @@ IF(NOT MRIOEXTRAS_NO_E57)
+     HINTS "${MESHLIB_THIRDPARTY_ROOT_DIR}"
+   )
    target_link_libraries(${PROJECT_NAME} PRIVATE E57Format)
- 
-+  target_link_libraries(${PROJECT_NAME} PRIVATE XercesC::XercesC)
 +
-   IF(MSVC AND DEFINED VCPKG_INSTALLED_DIR AND DEFINED VCPKG_TARGET_TRIPLET)
-     file(GLOB XERCES_DLL_RELEASE "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/bin/xerces-c_3_*.dll")
-     file(GLOB XERCES_DLL_DEBUG "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/debug/bin/xerces-c_3_*.dll")
++  target_link_libraries(${PROJECT_NAME} PRIVATE XercesC::XercesC)
+ ENDIF()
+ 
+ IF(NOT MRIOEXTRAS_NO_JPEG)
 diff --git a/source/MRSymbolMesh/CMakeLists.txt b/source/MRSymbolMesh/CMakeLists.txt
 index 12be9f9..b15ca19 100644
 --- a/source/MRSymbolMesh/CMakeLists.txt
@@ -44,7 +44,7 @@ index 12be9f9..b15ca19 100644
    TARGETS ${PROJECT_NAME}
    EXPORT ${PROJECT_NAME}
 diff --git a/source/MRVoxels/CMakeLists.txt b/source/MRVoxels/CMakeLists.txt
-index a60e797..82eefed 100644
+index 4a122e7..6e9cb50 100644
 --- a/source/MRVoxels/CMakeLists.txt
 +++ b/source/MRVoxels/CMakeLists.txt
 @@ -32,11 +32,23 @@ target_link_libraries(${PROJECT_NAME}
@@ -70,4 +70,4 @@ index a60e797..82eefed 100644
 +
  IF(NOT MRVOXELS_NO_DICOM)
    find_package(GDCM CONFIG REQUIRED)
-   target_link_libraries(${PROJECT_NAME} PRIVATE gdcmIOD gdcmDICT gdcmDSED gdcmMEXD gdcmMSFF)
+   target_link_libraries(${PROJECT_NAME} PRIVATE gdcmIOD gdcmDICT gdcmDSED gdcmMSFF)

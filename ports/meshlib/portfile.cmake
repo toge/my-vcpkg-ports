@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO MeshInspector/MeshLib
     REF v${VERSION}
-    SHA512 2008a82bc5bb46c5388e9fca46d58867c537c8a5d4e0e15b9b27dd531a3151cc7545f673b20348aef44c16e05bdd973ee4264569d695810c5ce8f30d7a274e46
+    SHA512 a9db9d2397fa70d8b8f8cf7d52ca09827f06bbffaea94e7b61a4d7441fc2c323ed656bc8ef28c17dc08543f1b9595b67531b249af6ed4eaa307fc6a52fb89c07
     HEAD_REF master
     PATCHES
         disable-warning-as-error.patch

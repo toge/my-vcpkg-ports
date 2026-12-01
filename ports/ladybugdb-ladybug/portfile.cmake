@@ -2,12 +2,11 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO LadybugDB/ladybug
     REF v${VERSION}
-    SHA512 3c56530aee0ddbba4d6e27752eb99803bf50879063a4d171a6338a95bf0ab86156b308d4068af2aa217b9e70c86c9b4ef54b71abdb87e792e13036446f30c121
+    SHA512 1c377b89552586cc81069b278a7ec5485321d1954f1ea98321294aa389168eef994464616c4be2e2b87d7c476469dcf05c50edcffc20a51be2660c346e5a4361
     HEAD_REF master
     PATCHES
         unofficial-cmake-config.patch
         include-cstdint.patch
-        fix-alp-encode-avx512.patch
         fix-init-segment.patch
 )
 

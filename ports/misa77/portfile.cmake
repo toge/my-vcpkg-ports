@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO welcome-to-the-sunny-side/misa77
     REF "v${VERSION}"
-    SHA512 88f49f4183fb586ba5f91de4372e966477ee692e6263378c31ce4f6c93a8ea96bfd3df3140c29e4d6f4fe4ccca01dea11c1074de3f3a51744508581d1f683984
+    SHA512 3e993b56ecaadc6c308f9bafb1e05c6258c42825f6277de80944fdbb0052be4505f8bdeb7cb7bf7343634662372cbd9c05061e27ebe86f8cfe10cedcd02f4f5e
     HEAD_REF main
 )
 

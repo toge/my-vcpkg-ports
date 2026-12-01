@@ -1,29 +1,32 @@
 diff --git a/build/cmake/init.cmake b/build/cmake/init.cmake
-index 5447d33..f5440b4 100644
+index a15cf06..5c7628c 100644
 --- a/build/cmake/init.cmake
 +++ b/build/cmake/init.cmake
-@@ -530,7 +530,9 @@ if(wxUSE_GUI)
-     endif()
- 
-     if(wxUSE_SOUND AND wxUSE_LIBSDL AND UNIX AND NOT APPLE)
--        find_package(SDL2)
-+        find_package(SDL2 CONFIG REQUIRED)
-+        set(SDL2_INCLUDE_DIR "" CACHE INTERNAL "")
-+        set(SDL2_LIBRARY SDL2::SDL2 CACHE INTERNAL "")
-         if(NOT SDL2_FOUND)
-             find_package(SDL)
-         endif()
+@@ -711,7 +711,9 @@ if(wxUSE_GUI)
+             endif()
+             set(wxUSE_LIBSDL3 ON)
+         else()
+-            find_package(SDL2)
++            find_package(SDL2 CONFIG REQUIRED)
++            set(SDL2_INCLUDE_DIR "" CACHE INTERNAL "")
++            set(SDL2_LIBRARY SDL2::SDL2 CACHE INTERNAL "")
+             if(NOT SDL2_FOUND)
+                 find_package(SDL)
+                 mark_as_advanced(SDL_INCLUDE_DIR SDLMAIN_LIBRARY)
 diff --git a/build/cmake/wxWidgetsConfig.cmake.in b/build/cmake/wxWidgetsConfig.cmake.in
-index 60cf762..202a8c3 100644
+index f0fb7ba..8c24f1e 100644
 --- a/build/cmake/wxWidgetsConfig.cmake.in
 +++ b/build/cmake/wxWidgetsConfig.cmake.in
-@@ -2,6 +2,9 @@
+@@ -196,6 +196,12 @@ if(@wxUSE_LIBSDL3@)
+     find_dependency(SDL3)
+ endif()
  
- include(CMakeFindDependencyMacro)
- find_dependency(NanoSVG CONFIG)
-+if("@wxUSE_LIBSDL@")
++if(@wxUSE_LIBSDL@ AND NOT @wxUSE_LIBSDL3@)
++    # make sure SDL2 targets are available:
++    # The link interface of target "wx::wxcore" contains: SDL2::SDL2
 +    find_dependency(SDL2 CONFIG)
 +endif()
++
+ # make sure Threads targets are available
+ find_dependency(Threads)
  
- cmake_policy(PUSH)
- # Set policies to prevent warnings

@@ -1,18 +1,16 @@
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO vitaut/zmij
-    REF v1.1
-    SHA512 7f485e2bbdbf18dad707af9746681a5a57153feac4adba4b00b3ae10dff3da360cef7b481c386f49de65b5bbe986028676dd18424897d64d31c7d1c8cdf41d43
+    REF v1.2
+    SHA512 f7c73c6cadb5588e717feac96ea6c4b0eb0bd1317b16008e3fe761af265808832ea03b2bc97b188200a5e14726d229fc589afaafee87f59fc290a6266a2b2a92
     HEAD_REF main
-    PATCHES
-        CMakeLists.patch
 )
 
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
-        -DZMIJ_BUILD_EXAMPLE=OFF
-        -DZMIJ_BUILD_TEST=OFF
+        -DZMIJ_EXAMPLE=OFF
+        -DZMIJ_TEST=OFF
 )
 
 vcpkg_cmake_install()

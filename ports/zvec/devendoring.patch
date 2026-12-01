@@ -1,17 +1,16 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index 07ec8ac..ea281fb 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -1,7 +1,7 @@
- cmake_minimum_required(VERSION 3.26)
- cmake_policy(SET CMP0077 NEW)
+@@ -5,7 +5,7 @@
+ # Force NEW as the default so /Z7 (see below) is applied uniformly across the whole tree.
+ set(CMAKE_POLICY_DEFAULT_CMP0141 NEW)
  project(zvec)
 -set(CC_CXX_STANDARD 17)
 +set(CC_CXX_STANDARD 20)
  
- if(MSVC)
-     set(INTTYPES_FORMAT VC7)
-@@ -177,11 +177,98 @@ if(DEFINED ENV{USE_OSS_MIRROR} AND NOT "$ENV{USE_OSS_MIRROR}" STREQUAL "")
+ function(zvec_add_msvc_c_cxx_compile_options)
+   foreach(_option IN LISTS ARGN)
+@@ -251,15 +251,102 @@
  endif()
  message(STATUS "USE_OSS_MIRROR:${USE_OSS_MIRROR}")
  
@@ -91,7 +90,7 @@ index 07ec8ac..ea281fb 100644
 +        set_target_properties(FastPFOR::FastPFOR PROPERTIES INTERFACE_INCLUDE_DIRECTORIES "${_fpinc}")
 +    endif()
 +endif()
-+include_directories(${PROJECT_ROOT_DIR}/thirdparty/RaBitQ-Library/RaBitQ-Library-0.1/include)
++include_directories(${PROJECT_ROOT_DIR}/thirdparty/RaBitQ-Library/RaBitQ-Library-0.7.0/include)
 +
 +# Keep vendored deps not in vcpkg
 +add_subdirectory(thirdparty/cppjieba cppjieba EXCLUDE_FROM_ALL)
@@ -107,6 +106,10 @@ index 07ec8ac..ea281fb 100644
 +    target_link_libraries(utf8proc INTERFACE utf8proc::utf8proc)
 +endif()
  cc_directories(src)
+ 
+ if(BUILD_CPP_EXAMPLES)
+   add_subdirectory(examples/c++ EXCLUDE_FROM_ALL)
+ endif()
  
 -cc_directories(tests)
 -
@@ -142,18 +145,17 @@ index c2e0c9f..b45fbd3 100644
  #include "db/common/rocksdb_context.h"
  #include "db/index/column/fts_column/bm25_scorer.h"
 diff --git a/src/db/index/segment/segment_helper.cc b/src/db/index/segment/segment_helper.cc
-index e3f4f40..e3fcdd0 100644
 --- a/src/db/index/segment/segment_helper.cc
 +++ b/src/db/index/segment/segment_helper.cc
-@@ -25,7 +25,7 @@
- #if RABITQ_SUPPORTED
- #include "core/algorithm/hnsw_rabitq/rabitq_params.h"
- #endif
+@@ -16,7 +16,7 @@
+ #include <cstdint>
+ #include <functional>
+ #include <memory>
 -#include <roaring.hh>
 +#include <roaring/roaring.hh>
- #include "db/common/constants.h"
- #include "db/common/file_helper.h"
- #include "db/common/global_resource.h"
+ #include <arrow/compute/api_vector.h>
+ #include <arrow/type_fwd.h>
+ #include <zvec/ailego/logger/logger.h>
 diff --git a/src/db/index/segment/segment_helper.h b/src/db/index/segment/segment_helper.h
 index e2c5ccb..d5c74b5 100644
 --- a/src/db/index/segment/segment_helper.h
@@ -168,24 +170,14 @@ index e2c5ccb..d5c74b5 100644
  #include <arrow/status.h>
  #include <zvec/db/index_params.h>
 diff --git a/thirdparty/RaBitQ-Library/CMakeLists.txt b/thirdparty/RaBitQ-Library/CMakeLists.txt
-index c7b493d..b5e91d0 100644
 --- a/thirdparty/RaBitQ-Library/CMakeLists.txt
 +++ b/thirdparty/RaBitQ-Library/CMakeLists.txt
-@@ -2,7 +2,7 @@ set(RABITQ_SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/RaBitQ-Library-0.1)
+@@ -1,7 +1,7 @@
+ set(RABITQ_SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/RaBitQ-Library-0.7.0)
  
  add_library(rabitqlib INTERFACE)
- target_include_directories(
--    rabitqlib SYSTEM INTERFACE "${RABITQ_SOURCE_DIR}/include"
-+    rabitqlib SYSTEM INTERFACE "$<BUILD_INTERFACE:${RABITQ_SOURCE_DIR}/include>"
-   )
+-target_include_directories(rabitqlib SYSTEM INTERFACE "${RABITQ_SOURCE_DIR}/include")
++target_include_directories(rabitqlib SYSTEM INTERFACE "$<BUILD_INTERFACE:${RABITQ_SOURCE_DIR}/include>")
  
  if(RABITQ_SUPPORTED)
-@@ -52,7 +52,7 @@ if(RABITQ_SUPPORTED)
-       ${RABITQ_AVX512_POPCNT_SOURCES}
-   )
-   target_include_directories(
--      rabitqlib_runtime SYSTEM PUBLIC "${RABITQ_SOURCE_DIR}/include"
-+      rabitqlib_runtime SYSTEM PUBLIC "$<BUILD_INTERFACE:${RABITQ_SOURCE_DIR}/include>"
-   )
-   set_target_properties(
-       rabitqlib_runtime PROPERTIES POSITION_INDEPENDENT_CODE ON
+   set(RABITQ_BUILD_INDEX OFF)

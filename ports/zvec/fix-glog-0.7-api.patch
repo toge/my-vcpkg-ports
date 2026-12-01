@@ -1,13 +1,14 @@
---- a/src/db/common/glogger.h	2026-07-22 22:20:35.788314174 +0900
-+++ b/src/db/common/glogger.h	2026-07-22 22:20:51.131236405 +0900
+diff --git a/src/db/common/glogger.h b/src/db/common/glogger.h
+--- a/src/db/common/glogger.h
++++ b/src/db/common/glogger.h
 @@ -26,13 +26,6 @@
  #pragma GCC diagnostic pop
  #endif
  
 -namespace google {
 -namespace glog_internal_namespace_ {
--extern bool IsGoogleLoggingInitialized(void);
--extern bool ShutdownGoogleLoggingUtilities(void);
+-extern bool IsGoogleLoggingInitialized();
+-extern bool ShutdownGoogleLoggingUtilities();
 -}  // namespace glog_internal_namespace_
 -}  // namespace google
 -

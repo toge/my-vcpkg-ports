@@ -1,8 +1,7 @@
 diff --git a/src/db/common/rocksdb_context.cc b/src/db/common/rocksdb_context.cc
-index 24176e8..56be48f 100644
 --- a/src/db/common/rocksdb_context.cc
 +++ b/src/db/common/rocksdb_context.cc
-@@ -51,14 +51,14 @@ Status RocksdbContext::create(Args args) {
+@@ -51,14 +51,14 @@
    create_opts_.create_if_missing = true;
    prepare_options(std::move(args.merge_op));
  
@@ -19,7 +18,7 @@ index 24176e8..56be48f 100644
  
    bool has_default = false;
    for (const auto &column_name : args.column_names) {
-@@ -180,7 +180,7 @@ Status RocksdbContext::open(Args args, bool read_only) {
+@@ -181,7 +181,7 @@
      }
    }
  
@@ -28,8 +27,8 @@ index 24176e8..56be48f 100644
    if (read_only) {
      s = rocksdb::DB::OpenForReadOnly(create_opts_, args.db_path, cf_descriptors,
                                       &cf_handles_, &db);
-@@ -194,7 +194,7 @@ Status RocksdbContext::open(Args args, bool read_only) {
-     return Status::InternalError();
+@@ -195,7 +195,7 @@
+     return Status::InternalError("Failed to open RocksDB: ", s.ToString());
    }
  
 -  db_.reset(db);

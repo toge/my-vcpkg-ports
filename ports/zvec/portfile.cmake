@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO alibaba/zvec
     REF v${VERSION}
-    SHA512 27c33959910ffe4b18237d0c28191a711335a5d0f406e5dbbe9d54d5e6412712412ac30d9584a96ff978d5acad40f9b4f965799210505b7cd1d502bd879dca73
+    SHA512 45ebd9c2ca4ef89f6cd0e6347d86fd0c6c052496f02087a2bef572f2b3e9a6152b02d60ab33e2dace626130e409319f8a2caba47a68a189a52d259c59c13a71c
     HEAD_REF main
     PATCHES
         fix-add-library-macro-conflict.patch
@@ -24,7 +24,7 @@ vcpkg_from_github(
     SHA512 d0a2f1f85e83037679a89e9102ab0ea0d4170811f9fb00b65d9f22f9f3e1242ee121cf5a493b91e7afefe6ffad194fd01551f26e12d1c01cdacf64ed23a99dd7
     HEAD_REF main
 )
-file(RENAME "${RABITQ_SOURCE_PATH}" "${SOURCE_PATH}/thirdparty/RaBitQ-Library/RaBitQ-Library-0.1")
+file(RENAME "${RABITQ_SOURCE_PATH}" "${SOURCE_PATH}/thirdparty/RaBitQ-Library/RaBitQ-Library-0.7.0")
 
 vcpkg_from_github(
     OUT_SOURCE_PATH LIMONP_SOURCE_PATH

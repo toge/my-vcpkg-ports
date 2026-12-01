@@ -1,17 +1,16 @@
 diff --git a/cmake/bazel.cmake b/cmake/bazel.cmake
-index e6e29f1..da75dee 100644
 --- a/cmake/bazel.cmake
 +++ b/cmake/bazel.cmake
-@@ -617,7 +617,7 @@ function(_absolute_paths _RESULT)
+@@ -617,7 +617,7 @@
  endfunction()
  
  ## Add both shared and static library
 -macro(_add_library _NAME _OPTION)
 +macro(_zvec_add_library _NAME _OPTION)
    add_library(${_NAME}_objects OBJECT ${_OPTION} ${ARGN})
-   if(IOS)
-     # iOS has no shared libraries, so the main target is static as well.
-@@ -996,7 +996,7 @@ function(cc_library)
+   if(IOS OR (ANDROID AND ANDROID_STL STREQUAL "c++_static"))
+     # Mobile c++_static builds expose one archive under both target names so
+@@ -1017,7 +1017,7 @@
    endif()
  
    if(CC_ARGS_SHARED AND CC_ARGS_STATIC)
@@ -20,7 +19,7 @@ index e6e29f1..da75dee 100644
    elseif(CC_ARGS_OBJECTS)
      _add_static_library_with_objects(
        ${CC_ARGS_NAME} "${EXCLUDE_OPTION}" ${SOURCE_FILES}
-@@ -1620,7 +1620,7 @@ function(cc_proto_library)
+@@ -1641,7 +1641,7 @@
  
    # Compile C++ sources
    if(CC_ARGS_SHARED AND CC_ARGS_STATIC)
@@ -29,7 +28,7 @@ index e6e29f1..da75dee 100644
    elseif(CC_ARGS_SHARED)
      add_library(${CC_ARGS_NAME} SHARED ${EXCLUDE_OPTION} ${CC_SRCS})
    elseif(CC_ARGS_STATIC)
-@@ -1857,7 +1857,7 @@ function(cuda_library)
+@@ -1878,7 +1878,7 @@
    endif()
  
    if(CUDA_ARGS_SHARED AND CUDA_ARGS_STATIC)

@@ -1,0 +1,73 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 6d6ac2d..1951bf8 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -25,10 +25,14 @@ set(NEONQR_SOURCES
+     src/c_api.cpp
+ )
+ 
+-add_library(neonqr_static STATIC ${NEONQR_SOURCES})
+-add_library(neonqr SHARED ${NEONQR_SOURCES})
++if(BUILD_SHARED_LIBS)
++    add_library(neonqr SHARED ${NEONQR_SOURCES})
++else()
++    add_library(neonqr STATIC ${NEONQR_SOURCES})
++endif()
++add_library(neonqr::neonqr ALIAS neonqr)
+ 
+-foreach(tgt neonqr_static neonqr)
++foreach(tgt neonqr)
+     target_include_directories(${tgt}
+         PUBLIC
+             $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+@@ -51,7 +55,6 @@ foreach(tgt neonqr_static neonqr)
+     endif()
+ endforeach()
+ 
+-set_target_properties(neonqr_static PROPERTIES OUTPUT_NAME neonqr)
+ set_target_properties(neonqr PROPERTIES OUTPUT_NAME neonqr VERSION ${PROJECT_VERSION} SOVERSION 1)
+ 
+ if(NEONQR_BUILD_TESTS)
+@@ -91,3 +94,33 @@ if(NEONQR_BUILD_BENCHMARKS AND EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/benchmarks/ben
+         target_compile_options(bench_suite PRIVATE -O3)
+     endif()
+ endif()
++
++# Install rules (added for packaging; upstream ships none)
++include(GNUInstallDirs)
++include(CMakePackageConfigHelpers)
++
++write_basic_package_version_file(
++    "${CMAKE_CURRENT_BINARY_DIR}/neonqrConfigVersion.cmake"
++    VERSION ${PROJECT_VERSION}
++    COMPATIBILITY SameMajorVersion
++)
++
++install(TARGETS neonqr EXPORT neonqrTargets
++    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
++    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
++    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
++    INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
++)
++install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/include/"
++    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
++)
++install(EXPORT neonqrTargets
++    FILE neonqrTargets.cmake
++    NAMESPACE neonqr::
++    DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/neonqr
++)
++install(FILES
++    "${CMAKE_CURRENT_SOURCE_DIR}/neonqrConfig.cmake"
++    "${CMAKE_CURRENT_BINARY_DIR}/neonqrConfigVersion.cmake"
++    DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/neonqr
++)
+diff --git a/neonqrConfig.cmake b/neonqrConfig.cmake
+new file mode 100644
+index 0000000..bfc1f18
+--- /dev/null
++++ b/neonqrConfig.cmake
+@@ -0,0 +1,3 @@
++include(CMakeFindDependencyMacro)
++
++include("${CMAKE_CURRENT_LIST_DIR}/neonqrTargets.cmake")

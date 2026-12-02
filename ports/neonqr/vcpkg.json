@@ -1,0 +1,17 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "neonqr",
+  "version-date": "2026-12-02",
+  "description": "Ultra-fast, high-robustness QR code decoding library written in C++20 (libneonqr)",
+  "homepage": "https://github.com/GitHub30/gemini4-neon-qr-scan",
+  "dependencies": [
+    {
+      "name": "vcpkg-cmake",
+      "host": true
+    },
+    {
+      "name": "vcpkg-cmake-config",
+      "host": true
+    }
+  ]
+}

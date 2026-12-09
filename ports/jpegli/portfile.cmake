@@ -1,8 +1,8 @@
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO google/jpegli
-    REF 031a0077f5799a6041004267fc12b956c1f52a20
-    SHA512 4d57baf7ff88a2a40f46dc0c4fe121df1455064ad36c3a6a479e6536f02c9e436088fb15462336f65bc5c7c6dda54bb740e1c05744399c834aa88a36c6635db9
+    REF c7d342c25d3587ac0110c915989ad94f414b6c8d
+    SHA512 0eecf49cb8ad94ae7c2d15037e882f7aeec3ef179c8d1ae6dd76e36cb2592aa2f494b5a9295c317984b5e9de41c70e456085765d512b8567cf47752f0a8c7bf0
     HEAD_REF main
     PATCHES
         fix-dependencies.patch
@@ -21,7 +21,7 @@ file(COPY "${LIBJPEG_TURBO_SOURCE_PATH}/" DESTINATION "${SOURCE_PATH}/third_part
 
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
     FEATURES
-        tools JPEGXL_ENABLE_TOOLS
+        tools JPEGLI_ENABLE_TOOLS
 )
 
 if(VCPKG_TARGET_IS_UWP)
@@ -34,7 +34,6 @@ vcpkg_cmake_configure(
     OPTIONS
         "-DJPEGLI_VERSION=${JPEGXL_VERSION}"
         -DJPEGLI_FORCE_SYSTEM_HWY=ON
-        -DJPEGLI_FORCE_SYSTEM_BROTLI=ON
         -DJPEGLI_FORCE_SYSTEM_LCMS2=ON
         ${FEATURE_OPTIONS}
         -DJPEGLI_ENABLE_BENCHMARK=OFF
@@ -63,13 +62,13 @@ vcpkg_cmake_install()
 vcpkg_copy_pdbs()
 vcpkg_fixup_pkgconfig()
 
-if(JPEGXL_ENABLE_TOOLS)
+if("tools" IN_LIST FEATURES)
     vcpkg_copy_tools(TOOL_NAMES cjpegli djpegli AUTO_CLEAN)
 endif()
 
 if(VCPKG_LIBRARY_LINKAGE STREQUAL "static")
-    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/jpegli/jpegli_cms_export.h" "ifdef JXL_CMS_STATIC_DEFINE" "if 1")
-    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/jpegli/jpegli_threads_export.h" "ifdef JXL_THREADS_STATIC_DEFINE" "if 1")
+    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/jpegli/jpegli_cms_export.h" "ifdef JPEGLI_CMS_STATIC_DEFINE" "if 1")
+    vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/jpegli/jpegli_threads_export.h" "ifdef JPEGLI_THREADS_STATIC_DEFINE" "if 1")
 endif()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")

@@ -1,11 +1,10 @@
 {
   "name": "jpegli",
-  "version-date": "2026-06-01",
+  "version-date": "2026-11-19",
   "description": "an improved JPEG encoder and decoder implementation",
   "homepage": "https://github.com/google/jpegli",
   "license": "BSD-3-Clause",
   "dependencies": [
-    "brotli",
     "highway",
     "lcms",
     "sjpeg",

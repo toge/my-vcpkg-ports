@@ -4,7 +4,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO toge/frozenchars
     REF v${VERSION}
-    SHA512 e089a5e918fb7b4b8837d02d071ad4ff5a8b7b74bb6a017d711e26927a27f5dce525a0c86b23a00a735b4fc2206a2041821634ee407aca1d81a3e8057dc826cb
+    SHA512 d75cf76bf2790d03cc0d684451779bd5ca3075dfa3b3de49efcc712ec32efdf2b3a846f290e4ffa250bafaace997222c68d7aaf6b5a93c258f09aba9d8aa2929
     HEAD_REF main
 )
 

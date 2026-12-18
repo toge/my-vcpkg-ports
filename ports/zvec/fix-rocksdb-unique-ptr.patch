@@ -1,7 +1,8 @@
 diff --git a/src/db/common/rocksdb_context.cc b/src/db/common/rocksdb_context.cc
+index 259153a..c18e7e4 100644
 --- a/src/db/common/rocksdb_context.cc
 +++ b/src/db/common/rocksdb_context.cc
-@@ -51,14 +51,14 @@
+@@ -54,14 +54,14 @@ Status RocksdbContext::create(Args args) {
    create_opts_.create_if_missing = true;
    prepare_options(std::move(args.merge_op));
  
@@ -16,9 +17,9 @@ diff --git a/src/db/common/rocksdb_context.cc b/src/db/common/rocksdb_context.cc
 -  db_.reset(db);
 +  db_ = std::move(db);
  
-   bool has_default = false;
-   for (const auto &column_name : args.column_names) {
-@@ -181,7 +181,7 @@
+   // Create every column family with one CreateColumnFamilies() call, which
+   // writes and syncs the OPTIONS file once instead of once per family.
+@@ -211,7 +211,7 @@ Status RocksdbContext::open(Args args, bool read_only) {
      }
    }
  
@@ -27,7 +28,7 @@ diff --git a/src/db/common/rocksdb_context.cc b/src/db/common/rocksdb_context.cc
    if (read_only) {
      s = rocksdb::DB::OpenForReadOnly(create_opts_, args.db_path, cf_descriptors,
                                       &cf_handles_, &db);
-@@ -195,7 +195,7 @@
+@@ -225,7 +225,7 @@ Status RocksdbContext::open(Args args, bool read_only) {
      return Status::InternalError("Failed to open RocksDB: ", s.ToString());
    }
  

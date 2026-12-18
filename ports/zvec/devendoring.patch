@@ -1,7 +1,8 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 72c7e78..ee66b18 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -5,7 +5,7 @@
+@@ -11,7 +11,7 @@ cmake_policy(SET CMP0077 NEW)
  # Force NEW as the default so /Z7 (see below) is applied uniformly across the whole tree.
  set(CMAKE_POLICY_DEFAULT_CMP0141 NEW)
  project(zvec)
@@ -10,7 +11,7 @@ diff --git a/CMakeLists.txt b/CMakeLists.txt
  
  function(zvec_add_msvc_c_cxx_compile_options)
    foreach(_option IN LISTS ARGN)
-@@ -251,15 +251,102 @@
+@@ -257,15 +257,110 @@ if(DEFINED ENV{USE_OSS_MIRROR} AND NOT "$ENV{USE_OSS_MIRROR}" STREQUAL "")
  endif()
  message(STATUS "USE_OSS_MIRROR:${USE_OSS_MIRROR}")
  
@@ -94,6 +95,10 @@ diff --git a/CMakeLists.txt b/CMakeLists.txt
 +
 +# Keep vendored deps not in vcpkg
 +add_subdirectory(thirdparty/cppjieba cppjieba EXCLUDE_FROM_ALL)
++# ladybugdb-ladybug 等が install した未パッチ cppjieba ヘッダより
++# パッチ済みコピーを優先させるため SYSTEM 指定を外す (-I 化)
++set_target_properties(cppjieba PROPERTIES
++    INTERFACE_SYSTEM_INCLUDE_DIRECTORIES "")
 +add_subdirectory(thirdparty/limonp limonp EXCLUDE_FROM_ALL)
 +add_subdirectory(thirdparty/snowball snowball EXCLUDE_FROM_ALL)
 +# RaBitQ: zvec 同梱の wrapper がパッチ適用と runtime dispatch 用
@@ -105,6 +110,10 @@ diff --git a/CMakeLists.txt b/CMakeLists.txt
 +    add_library(utf8proc INTERFACE IMPORTED)
 +    target_link_libraries(utf8proc INTERFACE utf8proc::utf8proc)
 +endif()
++find_package(lz4 CONFIG REQUIRED)
++if(TARGET LZ4::lz4_static AND NOT TARGET lz4)
++    add_library(lz4 ALIAS LZ4::lz4_static)
++endif()
  cc_directories(src)
  
  if(BUILD_CPP_EXAMPLES)
@@ -115,7 +124,7 @@ diff --git a/CMakeLists.txt b/CMakeLists.txt
 -
  add_custom_target(clang_tidy_deps DEPENDS ARROW.BUILD glog gflags Lz4.BUILD)
  
- if(BUILD_TOOLS)
+ if(BUILD_BENCHMARKS)
 diff --git a/src/db/common/concurrent_roaring_bitmap.h b/src/db/common/concurrent_roaring_bitmap.h
 index d1c6bd4..7c96404 100644
 --- a/src/db/common/concurrent_roaring_bitmap.h
@@ -145,6 +154,7 @@ index c2e0c9f..b45fbd3 100644
  #include "db/common/rocksdb_context.h"
  #include "db/index/column/fts_column/bm25_scorer.h"
 diff --git a/src/db/index/segment/segment_helper.cc b/src/db/index/segment/segment_helper.cc
+index dccb4ce..1e219b1 100644
 --- a/src/db/index/segment/segment_helper.cc
 +++ b/src/db/index/segment/segment_helper.cc
 @@ -16,7 +16,7 @@
@@ -157,7 +167,7 @@ diff --git a/src/db/index/segment/segment_helper.cc b/src/db/index/segment/segme
  #include <arrow/type_fwd.h>
  #include <zvec/ailego/logger/logger.h>
 diff --git a/src/db/index/segment/segment_helper.h b/src/db/index/segment/segment_helper.h
-index e2c5ccb..d5c74b5 100644
+index fcba948..7976a78 100644
 --- a/src/db/index/segment/segment_helper.h
 +++ b/src/db/index/segment/segment_helper.h
 @@ -18,7 +18,7 @@
@@ -170,6 +180,7 @@ index e2c5ccb..d5c74b5 100644
  #include <arrow/status.h>
  #include <zvec/db/index_params.h>
 diff --git a/thirdparty/RaBitQ-Library/CMakeLists.txt b/thirdparty/RaBitQ-Library/CMakeLists.txt
+index 5976000..b34e9b9 100644
 --- a/thirdparty/RaBitQ-Library/CMakeLists.txt
 +++ b/thirdparty/RaBitQ-Library/CMakeLists.txt
 @@ -1,7 +1,7 @@

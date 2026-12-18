@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO alibaba/zvec
     REF v${VERSION}
-    SHA512 45ebd9c2ca4ef89f6cd0e6347d86fd0c6c052496f02087a2bef572f2b3e9a6152b02d60ab33e2dace626130e409319f8a2caba47a68a189a52d259c59c13a71c
+    SHA512 f3bacaa5f57a48558c11239159dd893f37ae6812c6d0f4ec321adec7df2bfdc6ad40936a36cdd2c333d9e60f0350c1d6278c56522d57ebc398f9ed5721d38ee8
     HEAD_REF main
     PATCHES
         fix-add-library-macro-conflict.patch
@@ -15,13 +15,15 @@ vcpkg_from_github(
         unofficial-cmake-config.patch
         install-snowball.patch
         fix-glog-0.7-api.patch
+        fix-roaring-internal.patch
+        fix-arrow26-filereader.patch
 )
 
 vcpkg_from_github(
     OUT_SOURCE_PATH RABITQ_SOURCE_PATH
     REPO VectorDB-NTU/RaBitQ-Library
-    REF 540242ea0a68926f1b827bf1f9add844f07a427b
-    SHA512 d0a2f1f85e83037679a89e9102ab0ea0d4170811f9fb00b65d9f22f9f3e1242ee121cf5a493b91e7afefe6ffad194fd01551f26e12d1c01cdacf64ed23a99dd7
+    REF de793e8a978a51a7031efefe96573043e8251bb7
+    SHA512 2225852a597f818e975a80db1522dd6000418f3c2f9a5a86b02680974149982082514aecb016cdea9aa72852d92b9fd9b8f4ae812d70e385e667b402b15fb526
     HEAD_REF main
 )
 file(RENAME "${RABITQ_SOURCE_PATH}" "${SOURCE_PATH}/thirdparty/RaBitQ-Library/RaBitQ-Library-0.7.0")
@@ -29,8 +31,8 @@ file(RENAME "${RABITQ_SOURCE_PATH}" "${SOURCE_PATH}/thirdparty/RaBitQ-Library/Ra
 vcpkg_from_github(
     OUT_SOURCE_PATH LIMONP_SOURCE_PATH
     REPO yanyiwu/limonp
-    REF v1.0.2
-    SHA512 a56f749b86943283381ccfb01b3edfaf338dec4c34eb1bfdbe00e08b33bc36fa277bde3588e18d4752feedf534541a285d34a5b06041bd8c7b96930012e98814
+    REF 9d74077dfcdf8073536c97a00bb79d7a3c3fdaba
+    SHA512 87d6279af0db03bdf0771910bef8c30138bf5d4439a924af4ce5baa6e131cd8da97e0dc1d3b7e623cbbdc2574730443931bb9300b469e6ea816e91af51a86191
     HEAD_REF master
 )
 file(RENAME "${LIMONP_SOURCE_PATH}" "${SOURCE_PATH}/thirdparty/limonp/limonp-v1.0.2")
@@ -38,8 +40,8 @@ file(RENAME "${LIMONP_SOURCE_PATH}" "${SOURCE_PATH}/thirdparty/limonp/limonp-v1.
 vcpkg_from_github(
     OUT_SOURCE_PATH CPPJIEBA_SOURCE_PATH
     REPO yanyiwu/cppjieba
-    REF v5.6.7
-    SHA512 8543acb8e39875509c8f0eef1e054d6c7fe028ace047f181d358d46373f5ff4f7c7c766c0df9c0eb30cad90d2044ac2d651a3013c4effaabd2e7ac302e23d977
+    REF b3602bef7d1f67521a61788a74fb5801a0e62cd3
+    SHA512 b0a914cceabe80f00c827103ec0bb1f2dc54fd5ac7e5906880501289cac3489087655cbdfb65a93977c3ef9f92df23251b97e02cf39c99e7364f2925f8e8fcdc
     HEAD_REF master
 )
 file(RENAME "${CPPJIEBA_SOURCE_PATH}" "${SOURCE_PATH}/thirdparty/cppjieba/cppjieba-5.6.7")
@@ -47,8 +49,8 @@ file(RENAME "${CPPJIEBA_SOURCE_PATH}" "${SOURCE_PATH}/thirdparty/cppjieba/cppjie
 vcpkg_from_github(
     OUT_SOURCE_PATH SNOWBALL_SOURCE_PATH
     REPO snowballstem/snowball
-    REF v3.1.1
-    SHA512 47a33f6319a728238b93b344a29c49b9aeb76bc8202b891da8134660be97d256e35980a25e557637c74fa6a8aff00b7e2d8e406d52b03233b71644989e4be9ac
+    REF cd195b51e948a902a4312f023f4a14392516a543
+    SHA512 20ec1be37dc4ca137930db952237541aeb5a5c5d14eda76e7a3bc602085a4b42d41157038c915377ef471c7abc873150f918e8a2b4e4315fede1fb10464a23c5
     HEAD_REF master
 )
 file(REMOVE_RECURSE "${SOURCE_PATH}/thirdparty/snowball/snowball-3.1.1")
@@ -57,7 +59,6 @@ file(RENAME "${SNOWBALL_SOURCE_PATH}" "${SOURCE_PATH}/thirdparty/snowball/snowba
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
-        -DBUILD_TOOLS=OFF
         -DCMAKE_CXX_STANDARD=20
         # requires std::partial_ordering, std::strong_ordering
         -DCMAKE_CXX_STANDARD_REQUIRED=ON

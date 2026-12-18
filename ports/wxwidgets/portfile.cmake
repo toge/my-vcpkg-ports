@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO wxWidgets/wxWidgets
     REF "v${VERSION}"
-    SHA512 6a5cf817826b2a11b396b730211471d78b7ae5a0ee5eafdb36438ff0adbd9bd5d0fb9f55bda45b00f5116d051f6b6740621ca7414005fcdec8a12ec655487592
+    SHA512 4f78d7f3d8a844614e6f8b47e1c0a2118e422209a6f98c4375b8caad37c1764470808197d07c1618ba3180997b64c0bf08c45bdca9a9537b56999b47885b56c2
     HEAD_REF master
     PATCHES
         install-layout.patch
@@ -18,8 +18,8 @@ vcpkg_from_github(
 vcpkg_from_github(
     OUT_SOURCE_PATH lexilla_SOURCE_PATH
     REPO wxWidgets/lexilla
-    REF "27c20a6ae5eebf418debeac0166052ed6fb653bc"
-    SHA512 7e5de7f664509473b691af8261fca34c2687772faca7260eeba5f2984516e6f8edf88c27192e056c9dda996e2ad2c20f6d1dff1c4bd2f3c0d74852cb50ca424a
+    REF "e2b749b72440213e010e6c2c0b89a2e4c33fed2f"
+    SHA512 cdbb75d4be234b6ab9c0992470b0ec06641a2af1497ca162255b8c1d3c5be7bf19a2f61a636ec03b57adc5e18d1fd0e6234b10114b8e78deb11c4c8a92a0891b
     HEAD_REF wx
 )
 file(COPY "${lexilla_SOURCE_PATH}/" DESTINATION "${SOURCE_PATH}/src/stc/lexilla")
@@ -138,12 +138,23 @@ file(REMOVE_RECURSE
 
 set(tools wxrc)
 if(NOT VCPKG_TARGET_IS_WINDOWS)
-    list(APPEND tools wxrc-3.3)
+    list(APPEND tools wxrc-3.4)
     file(MAKE_DIRECTORY "${CURRENT_PACKAGES_DIR}/tools/${PORT}")
     file(RENAME "${CURRENT_PACKAGES_DIR}/bin/wx-config" "${CURRENT_PACKAGES_DIR}/tools/${PORT}/wx-config")
+    # wx-config は lib/wx/config 配下への相対シンボリックリンクのため、移動後に張り直す
+    file(GLOB wx_config_files "${CURRENT_PACKAGES_DIR}/lib/wx/config/*")
+    list(GET wx_config_files 0 wx_config_file)
+    get_filename_component(wx_config_name "${wx_config_file}" NAME)
+    file(REMOVE "${CURRENT_PACKAGES_DIR}/tools/${PORT}/wx-config")
+    file(CREATE_LINK "../../lib/wx/config/${wx_config_name}" "${CURRENT_PACKAGES_DIR}/tools/${PORT}/wx-config" SYMBOLIC)
     if(NOT VCPKG_BUILD_TYPE)
         file(MAKE_DIRECTORY "${CURRENT_PACKAGES_DIR}/tools/${PORT}/debug")
         file(RENAME "${CURRENT_PACKAGES_DIR}/debug/bin/wx-config" "${CURRENT_PACKAGES_DIR}/tools/${PORT}/debug/wx-config")
+        file(GLOB wx_config_files_debug "${CURRENT_PACKAGES_DIR}/debug/lib/wx/config/*")
+        list(GET wx_config_files_debug 0 wx_config_file_debug)
+        get_filename_component(wx_config_name_debug "${wx_config_file_debug}" NAME)
+        file(REMOVE "${CURRENT_PACKAGES_DIR}/tools/${PORT}/debug/wx-config")
+        file(CREATE_LINK "../../../debug/lib/wx/config/${wx_config_name_debug}" "${CURRENT_PACKAGES_DIR}/tools/${PORT}/debug/wx-config" SYMBOLIC)
     endif()
 endif()
 vcpkg_copy_tools(TOOL_NAMES ${tools} AUTO_CLEAN)
@@ -217,7 +228,7 @@ if(NOT "debug-support" IN_LIST FEATURES)
     if(VCPKG_TARGET_IS_WINDOWS)
         vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/wx/debug.h" "#define wxDEBUG_LEVEL 1" "#define wxDEBUG_LEVEL 0")
     else()
-        vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/wx-3.3/wx/debug.h" "#define wxDEBUG_LEVEL 1" "#define wxDEBUG_LEVEL 0")
+        vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/include/wx-3.4/wx/debug.h" "#define wxDEBUG_LEVEL 1" "#define wxDEBUG_LEVEL 0")
     endif()
 endif()
 

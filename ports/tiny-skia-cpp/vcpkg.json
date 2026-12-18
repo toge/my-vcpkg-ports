@@ -1,6 +1,6 @@
 {
   "name": "tiny-skia-cpp",
-  "version-date": "2026-04-12",
+  "version-date": "2026-07-04",
   "description": "A fast, minimal CPU-only 2D rendering library for C++20. Port of tiny-skia.",
   "homepage": "https://github.com/jwmcglynn/tiny-skia-cpp",
   "license": "BSD-3-Clause",

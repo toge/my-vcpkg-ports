@@ -21,6 +21,8 @@ else()
 		AUTOCONFIG
 	)
 
+	vcpkg_install_make()
+
 endif()
 
 configure_file(

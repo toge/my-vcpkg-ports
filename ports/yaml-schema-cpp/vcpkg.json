@@ -1,6 +1,6 @@
 {
   "name": "yaml-schema-cpp",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "a C++ library for specification and validation of YAML files.",
   "homepage": "https://github.com/joanvallve/yaml-schema-cpp",
   "license": "MIT",

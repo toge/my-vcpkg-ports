@@ -1,8 +1,8 @@
 diff --git a/source/MRIOExtras/CMakeLists.txt b/source/MRIOExtras/CMakeLists.txt
-index f5cc823..cd8ec37 100644
+index dc81e40..23332f6 100644
 --- a/source/MRIOExtras/CMakeLists.txt
 +++ b/source/MRIOExtras/CMakeLists.txt
-@@ -33,6 +33,14 @@ target_link_libraries(${PROJECT_NAME}
+@@ -34,6 +34,14 @@ target_link_libraries(${PROJECT_NAME}
      MRMesh
  )
  
@@ -15,9 +15,9 @@ index f5cc823..cd8ec37 100644
 +find_package(XercesC REQUIRED)
 +
  IF(NOT MRIOEXTRAS_NO_XML)
-   target_link_libraries(${PROJECT_NAME} PRIVATE tinyxml2)
- ENDIF()
-@@ -56,6 +64,8 @@ IF(NOT MRIOEXTRAS_NO_E57)
+   find_package(tinyxml2 REQUIRED)
+   target_link_libraries(${PROJECT_NAME} PRIVATE tinyxml2::tinyxml2)
+@@ -65,6 +73,8 @@ IF(NOT MRIOEXTRAS_NO_E57)
      HINTS "${MESHLIB_THIRDPARTY_ROOT_DIR}"
    )
    target_link_libraries(${PROJECT_NAME} PRIVATE E57Format)

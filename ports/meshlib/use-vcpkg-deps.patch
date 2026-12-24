@@ -1,8 +1,8 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index fb4238c..3cec116 100644
+index e683052..27d03c4 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -234,26 +234,9 @@ if(MESHLIB_USE_VCPKG)
+@@ -236,26 +236,9 @@ if(MESHLIB_INSTALL_VCPKG_DEPENDENCIES)
      E57Format hpdf[^/]* tiff[^/]* tinyxml2\\.h tiny_?gltf[^/]* stb_[^/]*
    )
    list(JOIN VCPKG_PRIVATE_HEADERS "|" VCPKG_PRIVATE_HEADERS)
@@ -33,19 +33,19 @@ index fb4238c..3cec116 100644
  
  # MRMesh library is always built
 diff --git a/source/MRMesh/CMakeLists.txt b/source/MRMesh/CMakeLists.txt
-index 3b96f3f..a8b9f83 100644
+index b1986f2..6a7388d 100644
 --- a/source/MRMesh/CMakeLists.txt
 +++ b/source/MRMesh/CMakeLists.txt
-@@ -43,6 +43,12 @@ target_link_libraries(${PROJECT_NAME}
+@@ -54,7 +54,11 @@ target_link_libraries(${PROJECT_NAME}
+     ${CMAKE_DL_LIBS}
      zlib-ng::zlib
  )
- 
+-target_include_directories(${PROJECT_NAME} INTERFACE $<INSTALL_INTERFACE:${MR_INCLUDE_DIR}>)
 +target_include_directories(${PROJECT_NAME}
 +  PUBLIC
 +    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/..>
 +    $<INSTALL_INTERFACE:${MR_INCLUDE_DIR}>
 +)
-+
+ 
  # libzip on Emscripten is unable to resolve its dependencies by itself
  IF(EMSCRIPTEN)
-   find_package(MbedTLS 1.0 REQUIRED)

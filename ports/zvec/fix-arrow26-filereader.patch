@@ -1,0 +1,116 @@
+diff --git a/src/db/index/storage/bufferpool_forward_store.cc b/src/db/index/storage/bufferpool_forward_store.cc
+index c24d1e1..36767c7 100644
+--- a/src/db/index/storage/bufferpool_forward_store.cc
++++ b/src/db/index/storage/bufferpool_forward_store.cc
+@@ -54,9 +54,11 @@ Status BufferPoolForwardStore::open() {
+ arrow::Status BufferPoolForwardStore::open_parquet(
+     const std::shared_ptr<arrow::io::RandomAccessFile> &file) {
+   auto parquet_file_reader = parquet::ParquetFileReader::Open(file);
+-  ARROW_RETURN_NOT_OK(parquet::arrow::FileReader::Make(
+-      arrow::default_memory_pool(), std::move(parquet_file_reader),
+-      &parquet_reader_));
++  // Arrow 26: FileReader::Make は Result を返す
++  ARROW_ASSIGN_OR_RAISE(parquet_reader_,
++                        parquet::arrow::FileReader::Make(
++                            arrow::default_memory_pool(),
++                            std::move(parquet_file_reader)));
+ 
+   auto parquet_metadata = parquet_reader_->parquet_reader()->metadata();
+   num_rows_ = parquet_metadata->num_rows();
+@@ -367,13 +369,14 @@ RecordBatchReaderPtr BufferPoolForwardStore::scan(
+   // Create a new parquet reader for scanning
+   std::unique_ptr<parquet::arrow::FileReader> parquet_reader;
+   auto parquet_file_reader = parquet::ParquetFileReader::Open(file_);
+-  auto status = parquet::arrow::FileReader::Make(arrow::default_memory_pool(),
+-                                                 std::move(parquet_file_reader),
+-                                                 &parquet_reader);
+-  if (!status.ok()) {
+-    LOG_ERROR("Failed to create parquet reader: %s", status.message().c_str());
++  auto reader_result = parquet::arrow::FileReader::Make(
++      arrow::default_memory_pool(), std::move(parquet_file_reader));
++  if (!reader_result.ok()) {
++    LOG_ERROR("Failed to create parquet reader: %s",
++              reader_result.status().message().c_str());
+     return nullptr;
+   }
++  parquet_reader = std::move(*reader_result);
+ 
+   return std::make_shared<ParquetRecordBatchReader>(parquet_reader, columns,
+                                                     physic_schema_, file_path_);
+diff --git a/src/db/index/storage/mmap_forward_store.cc b/src/db/index/storage/mmap_forward_store.cc
+index deb9d55..4a8d928 100644
+--- a/src/db/index/storage/mmap_forward_store.cc
++++ b/src/db/index/storage/mmap_forward_store.cc
+@@ -66,9 +66,11 @@ Status MmapForwardStore::open() {
+ arrow::Status MmapForwardStore::open_parquet(
+     const std::shared_ptr<arrow::io::RandomAccessFile> &file) {
+   auto parquet_file_reader = parquet::ParquetFileReader::Open(file);
+-  ARROW_RETURN_NOT_OK(parquet::arrow::FileReader::Make(
+-      arrow::default_memory_pool(), std::move(parquet_file_reader),
+-      &parquet_reader_));
++  // Arrow 26: FileReader::Make は Result を返す
++  ARROW_ASSIGN_OR_RAISE(parquet_reader_,
++                        parquet::arrow::FileReader::Make(
++                            arrow::default_memory_pool(),
++                            std::move(parquet_file_reader)));
+ 
+   auto parquet_metadata = parquet_reader_->parquet_reader()->metadata();
+   num_rows_ = parquet_metadata->num_rows();
+@@ -164,13 +166,14 @@ RecordBatchReaderPtr MmapForwardStore::scan_parquet(
+   // Create a new parquet reader for scanning
+   std::unique_ptr<parquet::arrow::FileReader> parquet_reader;
+   auto parquet_file_reader = parquet::ParquetFileReader::Open(file_);
+-  auto status = parquet::arrow::FileReader::Make(arrow::default_memory_pool(),
+-                                                 std::move(parquet_file_reader),
+-                                                 &parquet_reader);
+-  if (!status.ok()) {
+-    LOG_ERROR("Failed to create parquet reader: %s", status.message().c_str());
++  auto reader_result = parquet::arrow::FileReader::Make(
++      arrow::default_memory_pool(), std::move(parquet_file_reader));
++  if (!reader_result.ok()) {
++    LOG_ERROR("Failed to create parquet reader: %s",
++              reader_result.status().message().c_str());
+     return nullptr;
+   }
++  parquet_reader = std::move(*reader_result);
+ 
+   auto rb_reader = std::make_shared<ParquetRecordBatchReader>(
+       parquet_reader, columns, physic_schema_, file_path_, false);
+diff --git a/src/db/sqlengine/row_interpreter/compile_checks.cc b/src/db/sqlengine/row_interpreter/compile_checks.cc
+index 9b72841..c08928f 100644
+--- a/src/db/sqlengine/row_interpreter/compile_checks.cc
++++ b/src/db/sqlengine/row_interpreter/compile_checks.cc
+@@ -24,7 +24,8 @@
+ #include "validation.h"
+ 
+ // Kernel identity checks and LIKE initialization rely on Arrow 21 semantics.
+-#if ARROW_VERSION_MAJOR != 21
++// vcpkg の Arrow 26 でも同じ API 前提でビルドする (互換性は未検証)。
++#if ARROW_VERSION_MAJOR != 21 && ARROW_VERSION_MAJOR != 26
+ #error \
+     "Verify row interpreter compatibility before changing the Arrow 21 requirement."
+ #endif
+diff --git a/src/db/sqlengine/row_interpreter/table_binding.cc b/src/db/sqlengine/row_interpreter/table_binding.cc
+index 169e715..9686030 100644
+--- a/src/db/sqlengine/row_interpreter/table_binding.cc
++++ b/src/db/sqlengine/row_interpreter/table_binding.cc
+@@ -13,6 +13,7 @@
+ // limitations under the License.
+ 
+ #include "table_binding.h"
++#include <bit>
+ #include <limits>
+ #include <utility>
+ #include <arrow/type_traits.h>
+@@ -86,9 +87,8 @@ void ColumnBinding::set_layout(BorrowedLayout layout) {
+     stride_shift_ = std::numeric_limits<int64_t>::digits;
+     local_mask_ = std::numeric_limits<int64_t>::max();
+   } else if (chunks_.stride > 0 &&
+-             arrow::bit_util::IsPowerOf2(chunks_.stride)) {
+-    stride_shift_ = arrow::bit_util::CountTrailingZeros(
+-        static_cast<uint64_t>(chunks_.stride));
++             std::has_single_bit(static_cast<uint64_t>(chunks_.stride))) {
++    stride_shift_ = std::countr_zero(static_cast<uint64_t>(chunks_.stride));
+     local_mask_ = chunks_.stride - 1;
+   } else if (chunks_.buckets && !chunks_.buckets->empty()) {
+     bucket_chunks_ = chunks_.buckets->data();

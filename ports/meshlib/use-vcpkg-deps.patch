@@ -1,31 +1,51 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index e683052..27d03c4 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -236,26 +236,9 @@ if(MESHLIB_INSTALL_VCPKG_DEPENDENCIES)
+     E57Format hpdf[^/]* tiff[^/]* tinyxml2\\.h tiny_?gltf[^/]* stb_[^/]*
+   )
+   list(JOIN VCPKG_PRIVATE_HEADERS "|" VCPKG_PRIVATE_HEADERS)
+-  install(
+-    DIRECTORY
+-      "$<$<PLATFORM_ID:Windows>:${VCPKG_TRIPLET_DIR}/bin>"
+-      "${VCPKG_TRIPLET_DIR}/include"
+-      "${VCPKG_TRIPLET_DIR}/lib"
+-      "${VCPKG_TRIPLET_DIR}/share"
+-    DESTINATION .
+-    PATTERN "pkgconfig" EXCLUDE
+-    PATTERN "__pycache__" EXCLUDE
+-    # OpenSSL looks for its modules only in the build-time vcpkg path
+-    PATTERN "ossl-modules" EXCLUDE
+-    REGEX "/${VCPKG_TARGET_TRIPLET}/include/(${VCPKG_PRIVATE_HEADERS})$" EXCLUDE
+-    # vcpkg bookkeeping
+-    PATTERN "vcpkg_abi_info.txt" EXCLUDE
+-    PATTERN "vcpkg.spdx.json" EXCLUDE
+-    PATTERN "vcpkg-spdx-resources.json" EXCLUDE
+-    REGEX "/share/[^/]+/usage$" EXCLUDE
+-    # the debug/ tree is not installed, so neither are the exported targets' Debug files referring to it
+-    REGEX "/share/.+-debug[.]cmake$" EXCLUDE
+-  )
++  # 注: 上流はここで vcpkg トリプレット全体をインストール先へ同梱する
++  # （SDK 配布用）。vcpkg ポートでは依存ポートのファイルと衝突するため、
++  # use-vcpkg-deps パッチで install() 呼び出しを削除している。
+ endif()
+ 
+ # MRMesh library is always built
 diff --git a/source/MRMesh/CMakeLists.txt b/source/MRMesh/CMakeLists.txt
-index 81481de..b525c31 100644
+index b1986f2..6a7388d 100644
 --- a/source/MRMesh/CMakeLists.txt
 +++ b/source/MRMesh/CMakeLists.txt
-@@ -72,7 +72,13 @@ target_link_libraries(${PROJECT_NAME} PRIVATE libzip::zip)
- # TODO: CMake config
- target_include_directories(${PROJECT_NAME}
-   PUBLIC
--    $<BUILD_INTERFACE:${MESHLIB_THIRDPARTY_DIR}/parallel-hashmap>
-+    $<BUILD_INTERFACE:${_VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/include>
-+)
-+
+@@ -54,7 +54,11 @@ target_link_libraries(${PROJECT_NAME}
+     ${CMAKE_DL_LIBS}
+     zlib-ng::zlib
+ )
+-target_include_directories(${PROJECT_NAME} INTERFACE $<INSTALL_INTERFACE:${MR_INCLUDE_DIR}>)
 +target_include_directories(${PROJECT_NAME}
 +  PUBLIC
 +    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/..>
 +    $<INSTALL_INTERFACE:${MR_INCLUDE_DIR}>
- )
++)
  
- IF(APPLE)
-diff --git a/source/MRPch/CMakeLists.txt b/source/MRPch/CMakeLists.txt
-index 3ba30cc..a830cbe 100644
---- a/source/MRPch/CMakeLists.txt
-+++ b/source/MRPch/CMakeLists.txt
-@@ -15,7 +15,6 @@ IF(MR_PCH)
-   # TODO: CMake config
-   target_include_directories(${PROJECT_NAME}
-     PRIVATE
--    $<BUILD_INTERFACE:${MESHLIB_THIRDPARTY_DIR}/parallel-hashmap>
-   )
- 
-   if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+ # libzip on Emscripten is unable to resolve its dependencies by itself
+ IF(EMSCRIPTEN)

@@ -2,11 +2,8 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO MAIPA01/mstd
     REF "v${VERSION}"
-    SHA512 b19fa6a0eb017dd56938567de064b2673b56fdccf31de47f99fbc516ab1084a5c9fef77133ebda45079adb7aab8016524779fca9932875df2c9b050eb4c149e7
+    SHA512 28d6a4bb993a23ae4e3395fe42a3b4ca61bbf02378d519bb09a09eb24477c3fb57cd437cc32c349159ec14602847a67f3259327995037cdc925d4bcaa5b32e6f
     HEAD_REF main
-    PATCHES
-        fix-consumer-interface.patch
-        fix-missing-standard-includes.patch
 )
 
 set(VCPKG_BUILD_TYPE release) # header only library
@@ -19,10 +16,11 @@ vcpkg_cmake_configure(
         -DMSTD_BUILD_COVERAGE=OFF
         -DMSTD_BUILD_DOCUMENTATION=OFF
         -DMSTD_ENABLE_CLANG_TIDY=OFF
+        -DMSTD_ENABLE_CLANG_FORMAT=OFF
 )
 
 vcpkg_cmake_install()
-vcpkg_cmake_config_fixup(CONFIG_PATH cmake)
+vcpkg_cmake_config_fixup(CONFIG_PATH "lib/cmake/${PORT}")
 
 file(REMOVE_RECURSE
     "${CURRENT_PACKAGES_DIR}/debug"

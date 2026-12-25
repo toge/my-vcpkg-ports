@@ -1,7 +1,7 @@
 vcpkg_download_distfile(ARCHIVE
     URLS "https://www.agentpp.com/download/snmp++-${VERSION}.tar.gz"
     FILENAME "snmp++-${VERSION}.tar.gz"
-    SHA512 d265ce0c813778396b706f55c2f01657a23953d9e8137baa7eb28e6972b0bbe3244744520d30daf8e549c5a4d9323e706ad3578c44c7be0060f57a3959784ce9
+    SHA512 c1fb3c04bc2be63ea13264e183fa2e0993713f513d59bf9484a99964fdde87a887a96a3eca33aef6f62db022968e6ee8a32bb80b3ddd9af2ec82291803f7dd09
 )
 
 vcpkg_extract_source_archive(

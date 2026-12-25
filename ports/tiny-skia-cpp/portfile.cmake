@@ -1,8 +1,8 @@
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO jwmcglynn/tiny-skia-cpp
-    REF 4a4452684411d82e4fd123c5bc5919754c7e11fa
-    SHA512 cfa67c8827b1176870133acc96e3a57d1a64b9d8882142f72eec32a6ecca284e06e16bca59242f2ff81a408a8990670ced1c2120eface5d993bae89d876bc28a
+    REF 0e2d159d13e6dbe574e5562c5a258b85c9f5f2cb
+    SHA512 a1cd5bc0dcfb0e98764e898edb98e279b0ee80c8b53fdf05fe95147a7ebac8f35eecbbf32d935f9e6980767e7629b06cca8d17f04211bd0cff3f5b7f256c720d
     PATCHES
         fix-cmake.patch
 )

@@ -1,8 +1,8 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index a467faa..44fcc22 100644
+index e419346..5d320cb 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -37,6 +37,11 @@ set(EXECUTABLE_OUTPUT_PATH ${CMAKE_CURRENT_SOURCE_DIR}/bin)
+@@ -41,6 +41,11 @@ set(EXECUTABLE_OUTPUT_PATH ${CMAKE_CURRENT_SOURCE_DIR}/bin)
  set(LIBRARY_OUTPUT_PATH ${CMAKE_CURRENT_SOURCE_DIR}/lib)
  set(LIB_INSTALL_DIR lib)
  
@@ -14,20 +14,242 @@ index a467faa..44fcc22 100644
  # ------ PROJECT OPTIONS ------
  if(NOT BUILD_TESTS)
      option(BUILD_TESTS "Build Unit tests" ON)
-@@ -197,4 +202,4 @@ if(NOT TARGET uninstall)
+diff --git a/include/yaml-schema-cpp/yaml_conversion.hpp b/include/yaml-schema-cpp/yaml_conversion.hpp
+index 84fd862..03fa3fa 100644
+--- a/include/yaml-schema-cpp/yaml_conversion.hpp
++++ b/include/yaml-schema-cpp/yaml_conversion.hpp
+@@ -72,9 +72,9 @@ struct convert<Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols
  
-     add_custom_target(uninstall
-         COMMAND ${CMAKE_COMMAND} -P ${CMAKE_CURRENT_BINARY_DIR}/cmake_uninstall.cmake)
--endif()
-\ No newline at end of file
-+endif()
-diff --git a/include/yaml-schema-cpp/type_check.hpp b/include/yaml-schema-cpp/type_check.hpp
-index bbefa26..0fb8e46 100644
---- a/include/yaml-schema-cpp/type_check.hpp
-+++ b/include/yaml-schema-cpp/type_check.hpp
-@@ -20,12 +20,12 @@ namespace yaml_schema_cpp
+         // ==========================================================================================
+         // Special case empty vector/matrix
+-        if (node.IsSequence() and node.size() == 0)
++        if (node.IsSequence() && node.size() == 0)
+         {
+-            if (_Rows != Eigen::Dynamic and _Cols != Eigen::Dynamic)
++            if (_Rows != Eigen::Dynamic && _Cols != Eigen::Dynamic)
+             {
+                 return false;
+             }
+diff --git a/src/expression.cpp b/src/expression.cpp
+index 269e310..fa41d4d 100644
+--- a/src/expression.cpp
++++ b/src/expression.cpp
+@@ -16,7 +16,7 @@ typedef typename parser_t::unknown_symbol_resolver usr_t;
+ // Types that are handled as strings in expressions
+ static bool isExpressionStringType(const std::string& type)
+ {
+-    return isStringType(type) or type == "char";
++    return isStringType(type) || type == "char";
+ }
  
- #if _EIGEN_FOUND == 1
+ struct yaml_USR : public parser_t::unknown_symbol_resolver
+@@ -34,7 +34,7 @@ struct yaml_USR : public parser_t::unknown_symbol_resolver
+         bool result = false;
+ 
+         // inexistent
+-        if (not node_.IsMap() or not node_[unknown_symbol])
++        if (!node_.IsMap() || !node_[unknown_symbol])
+         {
+             error_message = "Indeterminable symbol type.";
+             return false;
+@@ -44,18 +44,18 @@ struct yaml_USR : public parser_t::unknown_symbol_resolver
+ 
+         // type specified in schema (if available), otherwise deduced from the value
+         std::string type;
+-        if (schema_.IsDefined() and schema_.IsMap() and isSpecification(schema_[unknown_symbol]))
++        if (schema_.IsDefined() && schema_.IsMap() && isSpecification(schema_[unknown_symbol]))
+             type = schema_[unknown_symbol][TYPE].as<std::string>();
+ 
+         bool is_bool   = type.empty() ? tryNodeAs(node_symbol, "bool") : type == "bool";
+         bool is_string = type.empty() ? false : isExpressionStringType(type);
+         bool is_scalar =
+-            type.empty() ? tryNodeAs(node_symbol, "double") : (not is_bool and not is_string and isBasicType(type));
++            type.empty() ? tryNodeAs(node_symbol, "double") : (!is_bool && !is_string && isBasicType(type));
+ 
+         // boolean
+         if (is_bool)
+         {
+-            if (not tryNodeAs(node_symbol, "bool"))
++            if (!tryNodeAs(node_symbol, "bool"))
+             {
+                 error_message = "Parameter " + unknown_symbol + " cannot be interpreted as bool.";
+                 return false;
+@@ -63,7 +63,7 @@ struct yaml_USR : public parser_t::unknown_symbol_resolver
+             double value = node_symbol.as<bool>() ? 1 : 0;
+             result       = symbol_table.create_variable(unknown_symbol, value);
+ 
+-            if (not result)
++            if (!result)
+             {
+                 error_message = "Failed to create variable " + unknown_symbol + " with value " + std::to_string(value);
+             }
+@@ -71,7 +71,7 @@ struct yaml_USR : public parser_t::unknown_symbol_resolver
+         // scalar
+         else if (is_scalar)
+         {
+-            if (not tryNodeAs(node_symbol, "double"))
++            if (!tryNodeAs(node_symbol, "double"))
+             {
+                 error_message = "Parameter " + unknown_symbol + " cannot be interpreted as a number.";
+                 return false;
+@@ -79,15 +79,15 @@ struct yaml_USR : public parser_t::unknown_symbol_resolver
+             double value = node_symbol.as<double>();
+             result       = symbol_table.create_variable(unknown_symbol, value);
+ 
+-            if (not result)
++            if (!result)
+             {
+                 error_message = "Failed to create variable " + unknown_symbol + " with value " + std::to_string(value);
+             }
+         }
+         // string (last one since it is always possible to take as string)
+-        else if (is_string or (type.empty() and tryNodeAs(node_symbol, "string")))
++        else if (is_string || (type.empty() && tryNodeAs(node_symbol, "string")))
+         {
+-            if (not node_symbol.IsScalar())
++            if (!node_symbol.IsScalar())
+             {
+                 error_message = "Parameter " + unknown_symbol + " cannot be interpreted as string.";
+                 return false;
+@@ -95,7 +95,7 @@ struct yaml_USR : public parser_t::unknown_symbol_resolver
+             std::string string_val = node_symbol.as<std::string>();
+             result                 = symbol_table.create_stringvar(unknown_symbol, string_val);
+ 
+-            if (not result)
++            if (!result)
+             {
+                 error_message = "Failed to create string variable " + unknown_symbol + " with value " + string_val;
+             }
+@@ -119,18 +119,18 @@ struct schema_USR : public parser_t::unknown_symbol_resolver
+         bool result = false;
+ 
+         // inexistent
+-        if (not schema_[unknown_symbol])
++        if (! schema_[unknown_symbol])
+         {
+             error_message = "coudn't find '" + unknown_symbol + "' parameter in the schema at the same level.";
+         }
+         // is specification
+-        else if (not isSpecification(schema_[unknown_symbol]))
++        else if (! isSpecification(schema_[unknown_symbol]))
+         {
+             error_message = "The parameter '" + unknown_symbol + "' does not have specifications in the schema.";
+         }
+         // basic type (bool, scalar) or string
+-        else if (not isBasicType(schema_[unknown_symbol][TYPE].as<std::string>()) and
+-                 not isStringType(schema_[unknown_symbol][TYPE].as<std::string>()))
++        else if (! isBasicType(schema_[unknown_symbol][TYPE].as<std::string>()) &&
++                 ! isStringType(schema_[unknown_symbol][TYPE].as<std::string>()))
+         {
+             error_message = "checkExpression: The parameter '" + unknown_symbol + "' is not a basic type";
+         }
+@@ -141,8 +141,8 @@ struct schema_USR : public parser_t::unknown_symbol_resolver
+                             "' has expressions itself (chained expressions not supported)";
+         }
+         // mandatory (bool and true or with default
+-        else if (not(tryNodeAs(schema_[unknown_symbol][MANDATORY], "bool") and
+-                     (schema_[unknown_symbol][MANDATORY].as<bool>() or schema_[unknown_symbol][DEFAULT])))
++        else if (!(tryNodeAs(schema_[unknown_symbol][MANDATORY], "bool") &&
++                     (schema_[unknown_symbol][MANDATORY].as<bool>() || schema_[unknown_symbol][DEFAULT])))
+         {
+             error_message = "checkExpression: The parameter '" + unknown_symbol +
+                             "' is not mandatory (expressions with optional parameters not implemented yet)";
+@@ -152,7 +152,7 @@ struct schema_USR : public parser_t::unknown_symbol_resolver
+         {
+             result = symbol_table.create_stringvar(unknown_symbol, "");
+ 
+-            if (not result)
++            if (!result)
+             {
+                 error_message = "Failed to create string variable " + unknown_symbol;
+             }
+@@ -162,7 +162,7 @@ struct schema_USR : public parser_t::unknown_symbol_resolver
+         {
+             result = symbol_table.create_variable(unknown_symbol, 0);  // initialize to 0/false, just checking syntax
+ 
+-            if (not result)
++            if (!result)
+             {
+                 error_message = "Failed to create variable " + unknown_symbol;
+             }
+@@ -177,34 +177,34 @@ struct schema_USR : public parser_t::unknown_symbol_resolver
+ 
+ bool isExpression(const YAML::Node& node)
+ {
+-    return node.IsDefined() and node.IsScalar() and isExpression(node.Scalar());
++    return node.IsDefined() && node.IsScalar() && isExpression(node.Scalar());
+ }
+ 
+ bool isExpression(const std::string& expression)
+ {
+-    return not expression.empty() and expression.front() == '$';
++    return ! expression.empty() && expression.front() == '$';
+ }
+ 
+ bool isValueExpression(const YAML::Node& node_schema, const std::string& key)
+ {
+-    if (not node_schema.IsMap() or not node_schema[TYPE] or not isExpression(node_schema[key])) return false;
+-    if (not tryNodeAs(node_schema[TYPE], "string")) return false;
++    if (! node_schema.IsMap() || ! node_schema[TYPE] || ! isExpression(node_schema[key])) return false;
++    if (! tryNodeAs(node_schema[TYPE], "string")) return false;
+     auto type = node_schema[TYPE].as<std::string>();
+-    return type == "bool" or isNumericType(type);
++    return type == "bool" || isNumericType(type);
+ }
+ 
+ bool hasExpression(const YAML::Node& node_schema)
+ {
+-    if (not isSpecification(node_schema)) return false;
+-    return isExpression(node_schema[MANDATORY]) or isExpression(node_schema[MIN]) or isExpression(node_schema[MAX]) or
+-           isValueExpression(node_schema, DEFAULT) or isValueExpression(node_schema, VALUE);
++    if (! isSpecification(node_schema)) return false;
++    return isExpression(node_schema[MANDATORY]) || isExpression(node_schema[MIN]) || isExpression(node_schema[MAX]) ||
++           isValueExpression(node_schema, DEFAULT) || isValueExpression(node_schema, VALUE);
+ }
+ 
+ bool checkExpression(const YAML::Node& node_expression, const YAML::Node& node_schema_parent, std::string& err)
+ {
+     std::string expression_str = node_expression.as<std::string>();
+ 
+-    if (not isExpression(expression_str))
++    if (! isExpression(expression_str))
+     {
+         err = "checkExpression: expression should start by '$': " + expression_str;
+         return false;
+@@ -222,7 +222,7 @@ bool checkExpression(const YAML::Node& node_expression, const YAML::Node& node_s
+     parser.enable_unknown_symbol_resolver(&schema_usr);
+ 
+     // check exprtk syntax validity
+-    if (not parser.compile(expression_str, expression))
++    if (!parser.compile(expression_str, expression))
+     {
+         err = "checkExpression: bad syntax:";
+         for (std::size_t i = 0; i < parser.error_count(); ++i)
+@@ -242,7 +242,7 @@ double evalExpressionValue(std::string       expression_str,
+                            const YAML::Node& node_input_parent,
+                            const YAML::Node& node_schema_parent)
+ {
+-    assert(isExpression(expression_str) and "evalExpressionValue: expression does not contain an expression");
++    assert(isExpression(expression_str) && "evalExpressionValue: expression does not contain an expression");
+ 
+     // Preprocess: remove '$'
+     preProcessExpression(expression_str);
+@@ -256,7 +256,7 @@ double evalExpressionValue(std::string       expression_str,
+     parser.enable_unknown_symbol_resolver(&yaml_usr);
+ 
+     // check exprtk syntax validity
+-    if (not parser.compile(expression_str, expression))
++    if (!parser.compile(expression_str, expression))
+     {
+         std::string err = "bad syntax:";
+         for (std::size_t i = 0; i < parser.error_count(); ++i)
+diff --git a/src/type_check.cpp b/src/type_check.cpp
+index cc50f58..207ab96 100644
+--- a/src/type_check.cpp
++++ b/src/type_check.cpp
+@@ -20,12 +20,12 @@
+  * returns true.
+  */
  #define CHECK_TYPE_EIGEN_CASE(size)                                                                                   \
 -    if (type == "Vector" #size "d" or type == "Eigen::Vector" #size "d")                                              \
 +    if (type == "Vector" #size "d" || type == "Eigen::Vector" #size "d")                                              \
@@ -40,181 +262,7 @@ index bbefa26..0fb8e46 100644
      {                                                                                                                 \
          node.as<Eigen::Matrix<double, size, size> >();                                                                \
          return true;                                                                                                  \
-diff --git a/include/yaml-schema-cpp/yaml_conversion.hpp b/include/yaml-schema-cpp/yaml_conversion.hpp
-index 01e58b9..e954f48 100644
---- a/include/yaml-schema-cpp/yaml_conversion.hpp
-+++ b/include/yaml-schema-cpp/yaml_conversion.hpp
-@@ -59,9 +59,9 @@ struct convert<Eigen::Matrix<_Scalar, _Rows, _Cols, _Options, _MaxRows, _MaxCols
- 
-         // ==========================================================================================
-         // Special case empty vector/matrix
--        if (node.IsSequence() and node.size() == 0)
-+        if (node.IsSequence() && node.size() == 0)
-         {
--            if (_Rows != Eigen::Dynamic and _Cols != Eigen::Dynamic)
-+            if (_Rows != Eigen::Dynamic && _Cols != Eigen::Dynamic)
-             {
-                 std::cout << "Empty input sequence with not dynamic matrix" << std::endl;
-                 return false;
-@@ -289,4 +289,4 @@ struct convert<Eigen::CwiseUnaryOp<A1, A2> >
- 
- }  // namespace YAML
- 
--#endif
-\ No newline at end of file
-+#endif
-diff --git a/include/yaml-schema-cpp/yaml_utils.hpp b/include/yaml-schema-cpp/yaml_utils.hpp
-index 813f389..39d14c0 100644
---- a/include/yaml-schema-cpp/yaml_utils.hpp
-+++ b/include/yaml-schema-cpp/yaml_utils.hpp
-@@ -129,7 +129,7 @@ std::string getCheckType(const YAML::Node& node);
- 
- #if _EIGEN_FOUND == 1
- #define COMPARE_EIGEN(size)                                                                                           \
--    if (type == "Vector" #size "d" or type == "Eigen::Vector" #size "d")                                              \
-+    if (type == "Vector" #size "d" || type == "Eigen::Vector" #size "d")                                              \
-     {                                                                                                                 \
-         try                                                                                                           \
-         {                                                                                                             \
-@@ -142,7 +142,7 @@ std::string getCheckType(const YAML::Node& node);
-             return false;                                                                                             \
-         }                                                                                                             \
-     }                                                                                                                 \
--    if (type == "Matrix" #size "d" or type == "Eigen::Matrix" #size "d")                                              \
-+    if (type == "Matrix" #size "d" || type == "Eigen::Matrix" #size "d")                                              \
-     {                                                                                                                 \
-         try                                                                                                           \
-         {                                                                                                             \
-diff --git a/src/expression.cpp b/src/expression.cpp
-index 1117b65..28f1364 100644
---- a/src/expression.cpp
-+++ b/src/expression.cpp
-@@ -21,7 +21,7 @@ struct yaml_USR : public parser_t::unknown_symbol_resolver
-         bool result = false;
- 
-         // inexistent
--        if (not node_[unknown_symbol])
-+        if (!node_[unknown_symbol])
-         {
-             error_message = "Indeterminable symbol type.";
-         }
-@@ -31,7 +31,7 @@ struct yaml_USR : public parser_t::unknown_symbol_resolver
-             double value = node_[unknown_symbol].as<bool>() ? 1 : 0;
-             result       = symbol_table.create_variable(unknown_symbol, value);
- 
--            if (not result)
-+            if (!result)
-             {
-                 error_message = "Failed to create variable " + unknown_symbol + " with value " + std::to_string(value);
-             }
-@@ -42,7 +42,7 @@ struct yaml_USR : public parser_t::unknown_symbol_resolver
-             double value = node_[unknown_symbol].as<double>();
-             result       = symbol_table.create_variable(unknown_symbol, value);
- 
--            if (not result)
-+            if (!result)
-             {
-                 error_message = "Failed to create variable " + unknown_symbol + " with value " + std::to_string(value);
-             }
-@@ -53,7 +53,7 @@ struct yaml_USR : public parser_t::unknown_symbol_resolver
-             std::string string_val = node_[unknown_symbol].as<std::string>();
-             result                 = symbol_table.create_stringvar(unknown_symbol, string_val);
- 
--            if (not result)
-+            if (!result)
-             {
-                 error_message = "Failed to create string variable " + unknown_symbol + " with value " + string_val;
-             }
-@@ -77,24 +77,24 @@ struct schema_USR : public parser_t::unknown_symbol_resolver
-         bool result = false;
- 
-         // inexistent
--        if (not schema_[unknown_symbol])
-+        if (!schema_[unknown_symbol])
-         {
-             error_message = "coudn't find '" + unknown_symbol + "' parameter in the schema at the same level.";
-         }
-         // is specification
--        else if (not isSpecification(schema_[unknown_symbol]))
-+        else if (!isSpecification(schema_[unknown_symbol]))
-         {
-             error_message = "The parameter '" + unknown_symbol + "' does not have specifications in the schema.";
-         }
-         // basic type (bool, scalar) or string
--        else if (not isBasicType(schema_[unknown_symbol][TYPE].as<std::string>()) and
--                 not isStringType(schema_[unknown_symbol][TYPE].as<std::string>()))
-+        else if (!isBasicType(schema_[unknown_symbol][TYPE].as<std::string>()) &&
-+                 !isStringType(schema_[unknown_symbol][TYPE].as<std::string>()))
-         {
-             error_message = "checkExpression: The parameter '" + unknown_symbol + "' is not a basic type";
-         }
-         // mandatory (bool and true or with default
--        else if (not(tryNodeAs(schema_[unknown_symbol][MANDATORY], "bool") and
--                     (schema_[unknown_symbol][MANDATORY].as<bool>() or schema_[unknown_symbol][DEFAULT])))
-+        else if (!(tryNodeAs(schema_[unknown_symbol][MANDATORY], "bool") && 
-+                     (schema_[unknown_symbol][MANDATORY].as<bool>() || schema_[unknown_symbol][DEFAULT])))
-         {
-             error_message = "checkExpression: The parameter '" + unknown_symbol +
-                             "' is not mandatory (expressions with optional parameters not implemented yet)";
-@@ -104,7 +104,7 @@ struct schema_USR : public parser_t::unknown_symbol_resolver
-         {
-             result = symbol_table.create_variable(unknown_symbol, 0);  // initialize to 0/false, just checking syntax
- 
--            if (not result)
-+            if (!result)
-             {
-                 error_message = "Failed to create variable " + unknown_symbol;
-             }
-@@ -114,7 +114,7 @@ struct schema_USR : public parser_t::unknown_symbol_resolver
-         {
-             result = symbol_table.create_stringvar(unknown_symbol, "");
- 
--            if (not result)
-+            if (!result)
-             {
-                 error_message = "Failed to create string variable " + unknown_symbol;
-             }
-@@ -141,7 +141,7 @@ bool checkExpression(const YAML::Node& node_expression, const YAML::Node& node_s
- {
-     std::string expression_str = node_expression.as<std::string>();
- 
--    if (not isExpression(expression_str))
-+    if (!isExpression(expression_str))
-     {
-         err = "checkExpression: expression should start by '$': " + expression_str;
-         return false;
-@@ -160,7 +160,7 @@ bool checkExpression(const YAML::Node& node_expression, const YAML::Node& node_s
-     parser.compile(expression_str, expression);
- 
-     // check exprtk syntax validity
--    if (not parser.compile(expression_str, expression))
-+    if (!parser.compile(expression_str, expression))
-     {
-         err = "checkExpression: bad syntax:";
-         for (std::size_t i = 0; i < parser.error_count(); ++i)
-@@ -178,7 +178,7 @@ bool checkExpression(const YAML::Node& node_expression, const YAML::Node& node_s
- 
- bool evalExpression(std::string expression_str, const YAML::Node& node_input_parent)
- {
--    assert(isExpression(expression_str) and "evalExpression: expression does not contain an expression");
-+    assert(isExpression(expression_str) && "evalExpression: expression does not contain an expression");
- 
-     // Preprocess: remove '$'
-     preProcessExpression(expression_str);
-@@ -193,7 +193,7 @@ bool evalExpression(std::string expression_str, const YAML::Node& node_input_par
-     parser.compile(expression_str, expression);
- 
-     // check exprtk syntax validity
--    if (not parser.compile(expression_str, expression))
-+    if (!parser.compile(expression_str, expression))
-     {
-         std::string err = "bad syntax:";
-         for (std::size_t i = 0; i < parser.error_count(); ++i)
-diff --git a/src/type_check.cpp b/src/type_check.cpp
-index 98b821c..2838301 100644
---- a/src/type_check.cpp
-+++ b/src/type_check.cpp
-@@ -11,7 +11,7 @@ bool checkSizes(const YAML::Node& node, const std::string& type)
+@@ -85,7 +85,7 @@ bool checkSizes(const YAML::Node& node, const std::string& type)
      size_t size;
  
      // not array --> ok
@@ -223,7 +271,7 @@ index 98b821c..2838301 100644
  
      // array type --> node should be sequence
      if (node.IsSequence())
-@@ -28,7 +28,7 @@ bool checkSizes(const YAML::Node& node, const std::string& type)
+@@ -102,17 +102,17 @@ bool checkSizes(const YAML::Node& node, const std::string& type)
  
  bool checkNodeAsBasic(const YAML::Node& node, const std::string& type)
  {
@@ -232,7 +280,19 @@ index 98b821c..2838301 100644
  
      // array type
      if (isArrayType(type))
-@@ -44,7 +44,7 @@ bool checkNodeAsBasic(const YAML::Node& node, const std::string& type)
+     {
+         // the lowest element type has to be a basic type
+-        if (not isBasicType(getLowestElementType(type))) return false;
++        if (!isBasicType(getLowestElementType(type))) return false;
+ 
+         // call recursively checkNodeAsBasic for each element of sequence
+         for (size_t i = 0; i < node.size(); i++)
+-            if (not checkNodeAsBasic(node[i], getLowerElementType(type))) return false;
++            if (!checkNodeAsBasic(node[i], getLowerElementType(type))) return false;
+         return true;
+     }
+     // scalar
+@@ -122,17 +122,17 @@ bool checkNodeAsBasic(const YAML::Node& node, const std::string& type)
  
  bool checkNodeAsString(const YAML::Node& node, const std::string& type)
  {
@@ -241,7 +301,19 @@ index 98b821c..2838301 100644
  
      // array type
      if (isArrayType(type))
-@@ -61,7 +61,7 @@ bool checkNodeAsString(const YAML::Node& node, const std::string& type)
+     {
+         // the lowest element type has to be a string type
+-        if (not isStringType(getLowestElementType(type))) return false;
++        if (!isStringType(getLowestElementType(type))) return false;
+ 
+         // call recursively checkNodeAsString for each element of sequence
+         for (size_t i = 0; i < node.size(); i++)
+-            if (not checkNodeAsString(node[i], getLowerElementType(type))) return false;
++            if (!checkNodeAsString(node[i], getLowerElementType(type))) return false;
+         return true;
+     }
+     // scalar
+@@ -143,17 +143,17 @@ bool checkNodeAsString(const YAML::Node& node, const std::string& type)
  #if _EIGEN_FOUND == 1
  bool checkNodeAsEigen(const YAML::Node& node, const std::string& type)
  {
@@ -250,7 +322,19 @@ index 98b821c..2838301 100644
  
      // array type
      if (isArrayType(type))
-@@ -77,7 +77,7 @@ bool checkNodeAsEigen(const YAML::Node& node, const std::string& type)
+     {
+         // the lowest element type has to be an Eigen type
+-        if (not isEigenType(getLowestElementType(type))) return false;
++        if (!isEigenType(getLowestElementType(type))) return false;
+ 
+         // call recursively checkNodeAsEigen for each element of sequence
+         for (size_t i = 0; i < node.size(); i++)
+-            if (not checkNodeAsEigen(node[i], getLowerElementType(type))) return false;
++            if (!checkNodeAsEigen(node[i], getLowerElementType(type))) return false;
+         return true;
+     }
+     // scalar
+@@ -164,17 +164,17 @@ bool checkNodeAsEigen(const YAML::Node& node, const std::string& type)
  
  bool checkNodeAs(const YAML::Node& node, const std::string& type)
  {
@@ -259,7 +343,61 @@ index 98b821c..2838301 100644
  
      // array type
      if (isArrayType(type))
-@@ -166,7 +166,7 @@ bool isEigenType(const std::string& type)
+     {
+         // the lowest element type has to be a trivial type
+-        if (not isTrivialType(getLowestElementType(type))) return false;
++        if (!isTrivialType(getLowestElementType(type))) return false;
+ 
+         // call recursively checkNodeAs for each element of sequence
+         for (size_t i = 0; i < node.size(); i++)
+-            if (not checkNodeAs(node[i], getLowerElementType(type))) return false;
++            if (!checkNodeAs(node[i], getLowerElementType(type))) return false;
+         return true;
+     }
+     // scalar
+@@ -218,7 +218,7 @@ static bool isWellFormedType(const std::string& type)
+ // or succeeds (returning true). Otherwise, false is returned.
+ bool isTrivialType(const std::string& type)
+ {
+-    if (not isWellFormedType(type)) return false;
++    if (!isWellFormedType(type)) return false;
+     try
+     {
+         return checkNodeAs(YAML::Node(), type);
+@@ -232,7 +232,7 @@ bool isTrivialType(const std::string& type)
+ 
+ bool isBasicType(const std::string& type)
+ {
+-    if (not isWellFormedType(type)) return false;
++    if (!isWellFormedType(type)) return false;
+     try
+     {
+         return checkNodeAsBasic(YAML::Node(), type);
+@@ -246,12 +246,12 @@ bool isBasicType(const std::string& type)
+ 
+ bool isNumericType(const std::string& type)
+ {
+-    return isBasicType(type) and type != "bool" and type != "char";
++    return isBasicType(type) && type != "bool" && type != "char";
+ }
+ 
+ bool isStringType(const std::string& type)
+ {
+-    if (not isWellFormedType(type)) return false;
++    if (!isWellFormedType(type)) return false;
+     try
+     {
+         return checkNodeAsString(YAML::Node(), type);
+@@ -266,7 +266,7 @@ bool isStringType(const std::string& type)
+ #if _EIGEN_FOUND == 1
+ bool isEigenType(const std::string& type)
+ {
+-    if (not isWellFormedType(type)) return false;
++    if (!isWellFormedType(type)) return false;
+     try
+     {
+         return checkNodeAsEigen(YAML::Node(), type);
+@@ -282,7 +282,7 @@ bool isEigenType(const std::string& type)
  bool isNonTrivialType(const std::string& type, const std::vector<std::string>& folders)
  {
      std::stringstream log;
@@ -269,10 +407,28 @@ index 98b821c..2838301 100644
  
  }  // namespace yaml_schema_cpp
 diff --git a/src/yaml_generator.cpp b/src/yaml_generator.cpp
-index 87de1b8..b0ef984 100644
+index f4e6786..cd1474a 100644
 --- a/src/yaml_generator.cpp
 +++ b/src/yaml_generator.cpp
-@@ -36,7 +36,7 @@ std::string generateTemplate(std::string                     filepath,
+@@ -70,7 +70,7 @@ std::string doubleQuoted(const std::string& str)
+     std::string quoted = "\"";
+     for (auto c : str)
+     {
+-        if (c == '\\' or c == '"') quoted += '\\';
++        if (c == '\\' || c == '"') quoted += '\\';
+         quoted += c;
+     }
+     return quoted + "\"";
+@@ -79,7 +79,7 @@ std::string doubleQuoted(const std::string& str)
+ // Replaces new lines by spaces (to be used in comments), removing trailing new lines
+ std::string oneLine(std::string str)
+ {
+-    while (not str.empty() and (str.back() == '\n' or str.back() == '\r')) str.pop_back();
++    while (!str.empty() && (str.back() == '\n' || str.back() == '\r')) str.pop_back();
+     std::replace(str.begin(), str.end(), '\n', ' ');
+     std::replace(str.begin(), str.end(), '\r', ' ');
+     return str;
+@@ -105,7 +105,7 @@ std::string generateTemplate(std::string                     filepath,
  
      // Check that directory of the file exists
      filesystem::path fp = filepath;
@@ -281,7 +437,7 @@ index 87de1b8..b0ef984 100644
          throw std::runtime_error("generateTemplateYaml: wrong file path: " + filepath);
  
      // WARN if file already exists?
-@@ -67,7 +67,7 @@ std::string generateTemplate(std::string                     filepath,
+@@ -132,7 +132,7 @@ std::string generateTemplate(std::string                     filepath,
      // Create file
      std::ofstream template_file;
      template_file = std::ofstream(fp.c_str(), std::ofstream::out);  // open log file
@@ -290,7 +446,7 @@ index 87de1b8..b0ef984 100644
          throw std::runtime_error(std::string("Failed to open the template_file: ") + fp.c_str());
      else
          template_file << template_string;
-@@ -155,7 +155,7 @@ void schemaToYaml(const YAML::Node&               node_schema,
+@@ -222,7 +222,7 @@ void schemaToYaml(const YAML::Node&               node_schema,
          {
              bool sequence_value = isSequenceSchema(node_schema);
  #if _EIGEN_FOUND == 1
@@ -299,7 +455,25 @@ index 87de1b8..b0ef984 100644
  #endif
              std::string value_str;
  
-@@ -196,7 +196,7 @@ void schemaToYaml(const YAML::Node&               node_schema,
+@@ -232,7 +232,7 @@ void schemaToYaml(const YAML::Node&               node_schema,
+                                             : (node_schema[MANDATORY].as<bool>() ? "" : "OPTIONAL - ");
+             // If Default (not an expression), fill value with default
+             bool default_expression = isValueExpression(node_schema, DEFAULT);
+-            if (node_schema[DEFAULT] and not default_expression)
++            if (node_schema[DEFAULT] && ! default_expression)
+             {
+                 if (sequence_value)
+                     value_str = sequenceToString(node_schema[DEFAULT]);
+@@ -260,7 +260,7 @@ void schemaToYaml(const YAML::Node&               node_schema,
+                 " - TYPE " + node_schema[TYPE].as<std::string>() +
+                 (default_expression ? " - DEFAULT " + node_schema[DEFAULT].as<std::string>() : "") +
+                 (node_schema[OPTIONS] ? " - OPTIONS " + oneLine(sequenceToString(node_schema[OPTIONS])) : "") +
+-                (node_schema[MIN] or node_schema[MAX]
++                (node_schema[MIN] || node_schema[MAX]
+                      ? " - RANGE [" + (node_schema[MIN] ? node_schema[MIN].Scalar() : "-inf") + ", " +
+                            (node_schema[MAX] ? node_schema[MAX].Scalar() : "inf") + "]"
+                      : "");
+@@ -270,7 +270,7 @@ void schemaToYaml(const YAML::Node&               node_schema,
          {
              // scalar
              size_t seq_size;
@@ -308,7 +482,7 @@ index 87de1b8..b0ef984 100644
              {
                  if (lowest_type == "derived")
                  {
-@@ -236,7 +236,7 @@ void schemaToYaml(const YAML::Node&               node_schema,
+@@ -310,7 +310,7 @@ void schemaToYaml(const YAML::Node&               node_schema,
                      schemaToYaml(node_schema_i, node_output_i, folders_schema, override);
  
                      // add node if it was created (if VALUE defined, it wasn't)
@@ -317,7 +491,7 @@ index 87de1b8..b0ef984 100644
                  }
              }
          }
-@@ -244,7 +244,7 @@ void schemaToYaml(const YAML::Node&               node_schema,
+@@ -318,7 +318,7 @@ void schemaToYaml(const YAML::Node&               node_schema,
      // not specification (should be a map)
      else
      {
@@ -326,7 +500,7 @@ index 87de1b8..b0ef984 100644
  
          // iterate all childs
          for (auto node_schema_child : node_schema)
-@@ -253,7 +253,7 @@ void schemaToYaml(const YAML::Node&               node_schema,
+@@ -327,7 +327,7 @@ void schemaToYaml(const YAML::Node&               node_schema,
              schemaToYaml(node_schema_child.second, node_output_child, folders_schema, override);
  
              // add node if it was created (if VALUE defined, it wasn't)
@@ -336,23 +510,28 @@ index 87de1b8..b0ef984 100644
      }
  }
 diff --git a/src/yaml_schema.cpp b/src/yaml_schema.cpp
-index 9812dba..25b0754 100644
+index 918b592..741d41b 100644
 --- a/src/yaml_schema.cpp
 +++ b/src/yaml_schema.cpp
-@@ -71,10 +71,10 @@ void checkSchema(const YAML::Node&               node_schema,
+@@ -85,7 +85,7 @@ void checkSchema(const YAML::Node&               node_schema,
                   const std::vector<std::string>& folders_schema)
  {
-     // skip scalars and not defined (empty schemas)
--    if (node_schema.IsScalar() or node_schema.IsNull()) return;
-+    if (node_schema.IsScalar() || node_schema.IsNull()) return;
+     // skip not defined (empty schemas) and IGNORE nodes. Any other scalar is not allowed.
+-    if (node_schema.IsNull() or isIgnore(node_schema)) return;
++    if (node_schema.IsNull() || isIgnore(node_schema)) return;
+     if (node_schema.IsScalar())
+     {
+         throw std::runtime_error("YAML schema: " + node_field + " is a scalar ('" + node_schema.Scalar() +
+@@ -93,7 +93,7 @@ void checkSchema(const YAML::Node&               node_schema,
+     }
  
      // Check that node_schema is map
 -    if (not node_schema.IsMap())
-+    if (!node_schema.IsMap())
++    if (! node_schema.IsMap())
      {
          throw std::runtime_error("YAML schema: " + node_field + " should be a map");
      }
-@@ -83,11 +83,11 @@ void checkSchema(const YAML::Node&               node_schema,
+@@ -102,11 +102,11 @@ void checkSchema(const YAML::Node&               node_schema,
      if (isSpecification(node_schema))
      {
          // Required 'type' of type string
@@ -366,73 +545,97 @@ index 9812dba..25b0754 100644
          {
              throw std::runtime_error("YAML schema: In " + node_field + ", " + TYPE + " should be a string");
          }
-@@ -95,38 +95,38 @@ void checkSchema(const YAML::Node&               node_schema,
+@@ -114,30 +114,30 @@ void checkSchema(const YAML::Node&               node_schema,
          // If TYPE=="derived" or "derived[]" or "derived[][]"... 'BASE' of type string is required
          if (isDerivedType(node_schema[TYPE].as<std::string>()))
          {
 -            if (not node_schema[BASE])
-+            if (!node_schema[BASE])
++            if (! node_schema[BASE])
              {
                  throw std::runtime_error("YAML schema: " + node_field + " of derived type does not contain " + BASE);
              }
 -            if (not tryNodeAs(node_schema[BASE], "string"))
-+            if (!tryNodeAs(node_schema[BASE], "string"))
++            if (! tryNodeAs(node_schema[BASE], "string"))
              {
                  throw std::runtime_error("YAML schema: In " + node_field + ", " + BASE + " should be a string");
              }
          }
          // Required 'doc' of type string
 -        if (not node_schema[DOC])
-+        if (!node_schema[DOC])
++        if (! node_schema[DOC])
          {
              throw std::runtime_error("YAML schema: " + node_field + " does not contain " + DOC);
          }
 -        if (not tryNodeAs(node_schema[DOC], "string"))
-+        if (!tryNodeAs(node_schema[DOC], "string"))
++        if (! tryNodeAs(node_schema[DOC], "string"))
          {
              throw std::runtime_error("YAML schema: In " + node_field + ", " + DOC + " should be a string");
          }
          // Required 'mandatory' of type bool or expression
 -        if (not node_schema[MANDATORY])
-+        if (!node_schema[MANDATORY])
++        if (! node_schema[MANDATORY])
          {
              throw std::runtime_error("YAML schema: " + node_field + " does not contain " + MANDATORY);
          }
 -        if (not tryNodeAs(node_schema[MANDATORY], "bool") and not isExpression(node_schema[MANDATORY]))
-+        if (!tryNodeAs(node_schema[MANDATORY], "bool") && !isExpression(node_schema[MANDATORY]))
++        if (! tryNodeAs(node_schema[MANDATORY], "bool") && ! isExpression(node_schema[MANDATORY]))
          {
              throw std::runtime_error("YAML schema: In " + node_field + ", " + MANDATORY +
                                       " should be a bool or an expression.");
-         }
-         // check expression
-         std::string err_msg;
--        if (isExpression(node_schema[MANDATORY]) and
--            not checkExpression(node_schema[MANDATORY], node_schema_parent, err_msg))
-+        if (isExpression(node_schema[MANDATORY]) &&
-+            !checkExpression(node_schema[MANDATORY], node_schema_parent, err_msg))
+@@ -147,8 +147,8 @@ void checkSchema(const YAML::Node&               node_schema,
+         auto type = node_schema[TYPE].as<std::string>();
+         for (auto key : {DEFAULT, VALUE})
          {
-             throw std::runtime_error("YAML schema: In " + node_field + ", " + MANDATORY +
-                                      " wrong expression: " + err_msg);
-@@ -173,15 +173,14 @@ void checkSchemaValue(const YAML::Node&               node_schema,
+-            if (isExpression(node_schema[key]) and not isValueExpression(node_schema, key) and
+-                not isStringType(type) and type != "char")
++            if (isExpression(node_schema[key]) && ! isValueExpression(node_schema, key) &&
++                ! isStringType(type) && type != "char")
+             {
+                 throw std::runtime_error("YAML schema: In " + node_field + ", expressions in " + key +
+                                          " only allowed for bool and numeric types, not " + type);
+@@ -158,10 +158,10 @@ void checkSchema(const YAML::Node&               node_schema,
+         // check expressions
+         for (auto key : {MANDATORY, DEFAULT, VALUE, MIN, MAX})
+         {
+-            bool        is_expression = (key == DEFAULT or key == VALUE) ? isValueExpression(node_schema, key)
++            bool        is_expression = (key == DEFAULT || key == VALUE) ? isValueExpression(node_schema, key)
+                                                                          : isExpression(node_schema[key]);
+             std::string err_msg;
+-            if (is_expression and not checkExpression(node_schema[key], node_schema_parent, err_msg))
++            if (is_expression && ! checkExpression(node_schema[key], node_schema_parent, err_msg))
+             {
+                 throw std::runtime_error("YAML schema: In " + node_field + ", " + key +
+                                          " wrong expression: " + err_msg);
+@@ -178,7 +178,7 @@ void checkSchema(const YAML::Node&               node_schema,
+         if (node_schema[OPTIONS]) checkSchemaOptions(node_schema, node_field, folders_schema);
+ 
+         // check range (optional)
+-        if (node_schema[MIN] or node_schema[MAX]) checkSchemaRange(node_schema, node_field);
++        if (node_schema[MIN] || node_schema[MAX]) checkSchemaRange(node_schema, node_field);
+     }
+     // no specifications
+     else
+@@ -211,8 +211,8 @@ void checkSchemaValue(const YAML::Node&               node_schema,
      std::string       type = getCheckType(node_schema);  // If derived type take BASE
      std::stringstream log;
      YAML::Node        node_schema_value = node_schema[VALUE];
--    if (not applySchema(node_schema_value, type, folders_schema, log, ""))
-+    if (!applySchema(node_schema_value, type, folders_schema, log, ""))
+-    if (not isValueExpression(node_schema, VALUE) and
+-        not applySchemaWithoutKeyCheck(node_schema_value, type, folders_schema, log, ""))
++    if (! isValueExpression(node_schema, VALUE) &&
++        ! applySchemaWithoutKeyCheck(node_schema_value, type, folders_schema, log, ""))
      {
          throw std::runtime_error("YAML schema: " + node_field + ", " + VALUE +
                                   " did not pass the schema check with error: " + log.str());
-     }
+@@ -220,7 +220,7 @@ void checkSchemaValue(const YAML::Node&               node_schema,
  
--    // if 'value', 'mandatory' should be false (no sense requiring user to define something already
--    // defined)
+     // if 'value', 'mandatory' should be false (no sense requiring user to define something already
+     // defined)
 -    if (isExpression(node_schema[MANDATORY]) or node_schema[MANDATORY].as<bool>())
-+    // if 'value', 'mandatory' should be false (no sense requiring user to define something already defined)
 +    if (isExpression(node_schema[MANDATORY]) || node_schema[MANDATORY].as<bool>())
      {
          throw std::runtime_error("YAML schema: " + node_field + ", if " + VALUE + " defined, " + MANDATORY +
                                   " should be false");
-@@ -194,7 +193,7 @@ void checkSchemaDefault(const YAML::Node&               node_schema,
+@@ -232,7 +232,7 @@ void checkSchemaDefault(const YAML::Node&               node_schema,
                          const std::vector<std::string>& folders_schema)
  {
      // Check not mandatory
@@ -441,16 +644,18 @@ index 9812dba..25b0754 100644
      {
          throw std::runtime_error("YAML schema: " + node_field + ", " + DEFAULT +
                                   " value cannot be defined in mandatory field");
-@@ -204,7 +203,7 @@ void checkSchemaDefault(const YAML::Node&               node_schema,
+@@ -242,8 +242,8 @@ void checkSchemaDefault(const YAML::Node&               node_schema,
      std::string       type = getCheckType(node_schema);  // If derived type take BASE
      std::stringstream log;
      YAML::Node        node_schema_default = node_schema[DEFAULT];
--    if (not applySchema(node_schema_default, type, folders_schema, log, ""))
-+    if (!applySchema(node_schema_default, type, folders_schema, log, ""))
+-    if (not isValueExpression(node_schema, DEFAULT) and
+-        not applySchemaWithoutKeyCheck(node_schema_default, type, folders_schema, log, ""))
++    if (! isValueExpression(node_schema, DEFAULT) &&
++        ! applySchemaWithoutKeyCheck(node_schema_default, type, folders_schema, log, ""))
      {
          throw std::runtime_error("YAML schema: " + node_field + ", " + DEFAULT +
                                   " did not pass the schema check with error: " + log.str());
-@@ -217,7 +216,7 @@ void checkSchemaOptions(const YAML::Node&               node_schema,
+@@ -255,7 +255,7 @@ void checkSchemaOptions(const YAML::Node&               node_schema,
                          const std::vector<std::string>& folders_schema)
  {
      // Check that it is a sequence
@@ -459,34 +664,115 @@ index 9812dba..25b0754 100644
      {
          throw std::runtime_error("YAML schema: " + node_field + ", " + OPTIONS + " should be a sequence");
      }
-@@ -228,7 +227,7 @@ void checkSchemaOptions(const YAML::Node&               node_schema,
+@@ -266,7 +266,7 @@ void checkSchemaOptions(const YAML::Node&               node_schema,
      {
          std::stringstream log;
          YAML::Node        node_schema_option_i = node_schema[OPTIONS][n_i];
--        if (not applySchema(node_schema_option_i, type, folders_schema, log, ""))
-+        if (!applySchema(node_schema_option_i, type, folders_schema, log, ""))
+-        if (not applySchemaWithoutKeyCheck(node_schema_option_i, type, folders_schema, log, ""))
++        if (!applySchemaWithoutKeyCheck(node_schema_option_i, type, folders_schema, log, ""))
          {
-             throw std::runtime_error("YAML schema: " + node_field + ", " + DEFAULT +
-                                      " did not pass the schema check with error: " + log.str());
-@@ -238,7 +237,7 @@ void checkSchemaOptions(const YAML::Node&               node_schema,
-     // If default, check it is included in options
-     if (node_schema[DEFAULT])
+             throw std::runtime_error("YAML schema: " + node_field + ", " + OPTIONS + "[" + std::to_string(n_i) +
+                                      "] did not pass the schema check with error: " + log.str());
+@@ -274,18 +274,18 @@ void checkSchemaOptions(const YAML::Node&               node_schema,
+     }
+ 
+     // If default, check it is included in options (expressions are checked when applying the schema)
+-    if (node_schema[DEFAULT] and not isValueExpression(node_schema, DEFAULT))
++    if (node_schema[DEFAULT] && ! isValueExpression(node_schema, DEFAULT))
      {
 -        if (not isInOptions(node_schema[DEFAULT], node_schema[OPTIONS], type, folders_schema))
-+        if (!isInOptions(node_schema[DEFAULT], node_schema[OPTIONS], type, folders_schema))
++        if (! isInOptions(node_schema[DEFAULT], node_schema[OPTIONS], type, folders_schema))
          {
              throw std::runtime_error("YAML schema: " + node_field + ", " + DEFAULT +
                                       " value should be one of the specified in " + OPTIONS);
-@@ -247,7 +246,7 @@ void checkSchemaOptions(const YAML::Node&               node_schema,
-     // If value, check it is included in options
-     if (node_schema[VALUE])
+         }
+     }
+     // If value, check it is included in options (expressions are checked when applying the schema)
+-    if (node_schema[VALUE] and not isValueExpression(node_schema, VALUE))
++    if (node_schema[VALUE] && ! isValueExpression(node_schema, VALUE))
      {
 -        if (not isInOptions(node_schema[VALUE], node_schema[OPTIONS], type, folders_schema))
-+        if (!isInOptions(node_schema[VALUE], node_schema[OPTIONS], type, folders_schema))
++        if (! isInOptions(node_schema[VALUE], node_schema[OPTIONS], type, folders_schema))
          {
              throw std::runtime_error("YAML schema: " + node_field + ", " + VALUE +
                                       " value should be one of the specified in " + OPTIONS);
-@@ -261,11 +260,11 @@ bool validateAllSchemas(const std::vector<std::string>& folders_schema, bool ver
+@@ -306,8 +306,8 @@ enum class RangeKind
+ 
+ RangeKind getRangeKind(const std::string& type)
+ {
+-    if (type == "unsigned int" or type == "long unsigned int") return RangeKind::UNSIGNED;
+-    if (type == "float" or type == "double") return RangeKind::FLOATING;
++    if (type == "unsigned int" || type == "long unsigned int") return RangeKind::UNSIGNED;
++    if (type == "float" || type == "double") return RangeKind::FLOATING;
+     return RangeKind::SIGNED;
+ }
+ 
+@@ -317,8 +317,8 @@ bool isOutOfRange(const YAML::Node& node_value, const YAML::Node& node_schema)
+ {
+     T value = node_value.as<T>();
+     if (value != value) return true;
+-    return (node_schema[MIN] and value < node_schema[MIN].as<T>()) or
+-           (node_schema[MAX] and value > node_schema[MAX].as<T>());
++    return (node_schema[MIN] && value < node_schema[MIN].as<T>()) ||
++           (node_schema[MAX] && value > node_schema[MAX].as<T>());
+ }
+ 
+ bool isOutOfRange(const YAML::Node& node_value, const YAML::Node& node_schema, RangeKind kind)
+@@ -340,7 +340,7 @@ void checkSchemaRange(const YAML::Node& node_schema, const std::string& node_fie
+ {
+     // only numeric types (or arrays of them)
+     auto type = node_schema[TYPE].as<std::string>();
+-    if (isDerivedType(type) or not isNumericType(getLowestElementType(type)))
++    if (isDerivedType(type) || !isNumericType(getLowestElementType(type)))
+     {
+         throw std::runtime_error("YAML schema: " + node_field + ", " + MIN + " and " + MAX +
+                                  " are only allowed for numeric types, not " + type);
+@@ -350,12 +350,12 @@ void checkSchemaRange(const YAML::Node& node_schema, const std::string& node_fie
+     auto element_type = getLowestElementType(type);
+     for (auto bound : {MIN, MAX})
+     {
+-        if (not node_schema[bound] or isExpression(node_schema[bound])) continue;
+-        if (not node_schema[bound].IsScalar() or not tryNodeAs(node_schema[bound], element_type))
++        if (! node_schema[bound] || isExpression(node_schema[bound])) continue;
++        if (! node_schema[bound].IsScalar() || ! tryNodeAs(node_schema[bound], element_type))
+         {
+             throw std::runtime_error("YAML schema: " + node_field + ", " + bound + " should be a " + element_type);
+         }
+-        if (getRangeKind(element_type) == RangeKind::FLOATING and
++        if (getRangeKind(element_type) == RangeKind::FLOATING &&
+             node_schema[bound].as<double>() != node_schema[bound].as<double>())
+         {
+             throw std::runtime_error("YAML schema: " + node_field + ", " + bound + " should be a number, not NaN");
+@@ -370,7 +370,7 @@ void checkSchemaRange(const YAML::Node& node_schema, const std::string& node_fie
+     }
+ 
+     // MIN not greater than MAX
+-    if (node_schema_literal[MIN] and node_schema_literal[MAX] and
++    if (node_schema_literal[MIN] && node_schema_literal[MAX] &&
+         isOutOfRange(node_schema_literal[MIN], node_schema_literal, getRangeKind(element_type)))
+     {
+         throw std::runtime_error("YAML schema: " + node_field + ", " + MIN + " is greater than " + MAX);
+@@ -381,8 +381,8 @@ void checkSchemaRange(const YAML::Node& node_schema, const std::string& node_fie
+     for (auto key : {DEFAULT, VALUE})
+     {
+         std::stringstream log;
+-        if (node_schema[key] and not isValueExpression(node_schema, key) and
+-            not checkRange(node_schema[key], node_schema_literal, log, node_field))
++        if (node_schema[key] && ! isValueExpression(node_schema, key) &&
++            ! checkRange(node_schema[key], node_schema_literal, log, node_field))
+         {
+             throw std::runtime_error("YAML schema: " + node_field + ", " + key + " out of range: " + log.str());
+         }
+@@ -401,7 +401,7 @@ bool checkRange(const YAML::Node&  node_input,
+         for (size_t i = 0; i < node_input.size(); i++)
+         {
+             is_valid =
+-                checkRange(node_input[i], node_schema, log, acc_field + "[" + std::to_string(i) + "]") and is_valid;
++                checkRange(node_input[i], node_schema, log, acc_field + "[" + std::to_string(i) + "]") && is_valid;
+         }
+         return is_valid;
+     }
+@@ -426,11 +426,11 @@ bool validateAllSchemas(const std::vector<std::string>& folders_schema, bool ver
  
      for (auto folder : folders_schema)
      {
@@ -500,41 +786,146 @@ index 9812dba..25b0754 100644
                  {
                      std::string schema_file = entry.path().string();
  
-@@ -340,13 +339,13 @@ bool applySchema(YAML::Node&                     node_input,
+@@ -523,7 +523,7 @@ bool checkUnknownKeys(const YAML::Node&               node_input,
+             writeWarningToLog(log, field, message);
+     };
+ 
+-    if (not node_input.IsDefined()) return true;
++    if (!node_input.IsDefined()) return true;
+ 
+     // resolve specifications into the schema maps (or element specifications) they stand for
+     std::vector<SchemaRef> maps, elements;
+@@ -533,7 +533,7 @@ bool checkUnknownKeys(const YAML::Node&               node_input,
+         // IGNORE schema nodes accept any content (as in applySchemaRecursive())
+         if (isIgnore(ref.node)) return true;
+ 
+-        if (not isSpecification(ref.node))
++        if (! isSpecification(ref.node))
+         {
+             maps.push_back(ref);
+             continue;
+@@ -549,7 +549,7 @@ bool checkUnknownKeys(const YAML::Node&               node_input,
+         }
+         else if (isDerivedType(type))
+         {
+-            if (not node_input.IsMap() or not node_input["type"] or not tryNodeAs(node_input["type"], "string"))
++            if (!node_input.IsMap() || !node_input["type"] || !tryNodeAs(node_input["type"], "string"))
+                 continue;
+             std::stringstream log_load;
+             auto              name_derived = node_input["type"].as<std::string>();
+@@ -560,7 +560,7 @@ bool checkUnknownKeys(const YAML::Node&               node_input,
+             if (node_base.IsDefined()) maps.push_back({node_base, name_derived});
+             allow_type_key = true;
+         }
+-        else if (not isTrivialType(type))
++        else if (!isTrivialType(type))
+         {
+             std::stringstream log_load;
+             YAML::Node        node_schema = loadSchema(type, folders, log_load, override);
+@@ -571,7 +571,7 @@ bool checkUnknownKeys(const YAML::Node&               node_input,
+     bool is_valid = true;
+ 
+     // sequence: each element against the element specifications
+-    if (node_input.IsSequence() and not elements.empty())
++    if (node_input.IsSequence() && !elements.empty())
      {
-         bool is_valid = true;
+         for (size_t i = 0; i < node_input.size(); i++)
+         {
+@@ -581,18 +581,18 @@ bool checkUnknownKeys(const YAML::Node&               node_input,
+                                         log,
+                                         acc_field + "[" + std::to_string(i) + "]",
+                                         override,
+-                                        as_error) and
++                                        as_error) &&
+                        is_valid;
+         }
+         return is_valid;
+     }
+ 
+     // map: every key should be listed by one of the schema maps
+-    if (not node_input.IsMap() or maps.empty()) return true;
++    if (!node_input.IsMap() || maps.empty()) return true;
+ 
+     for (auto node_input_child : node_input)
+     {
+-        if (not node_input_child.first.IsScalar())
++        if (!node_input_child.first.IsScalar())
+         {
+             report(acc_field, "Unknown key, not a scalar (not in schema '" + maps.front().name + "')");
+             is_valid = false;
+@@ -601,7 +601,7 @@ bool checkUnknownKeys(const YAML::Node&               node_input,
+ 
+         auto key       = node_input_child.first.Scalar();
+         auto acc_child = (acc_field.empty() ? "" : acc_field + "/") + key;
+-        if (allow_type_key and key == "type") continue;
++        if (allow_type_key && key == "type") continue;
+ 
+         std::vector<SchemaRef> refs_child;
+         for (const auto& map : maps)
+@@ -617,7 +617,7 @@ bool checkUnknownKeys(const YAML::Node&               node_input,
+         }
+ 
+         is_valid =
+-            checkUnknownKeys(node_input_child.second, refs_child, folders, log, acc_child, override, as_error) and
++            checkUnknownKeys(node_input_child.second, refs_child, folders, log, acc_child, override, as_error) &&
+             is_valid;
+     }
+     return is_valid;
+@@ -643,7 +643,7 @@ bool applySchema(YAML::Node&                     node_input,
+     bool keys_known           = checkUnknownKeys(
+         node_written, {{node_type_spec, type}}, folders, log, acc_field, override, error_on_unknown_keys);
+ 
+-    return is_valid and (keys_known or not error_on_unknown_keys);
++    return is_valid && (keys_known || !error_on_unknown_keys);
+ }
+ 
+ namespace
+@@ -660,7 +660,7 @@ bool applySchemaWithoutKeyCheck(YAML::Node&                     node_input,
+     if (isArrayType(type, size))
+     {
          // If node not sequence complain
 -        if (not node_input.IsSequence())
 +        if (!node_input.IsSequence())
          {
-             writeErrorToLog(log, acc_field, YAML::Node(YAML::NodeType::Undefined), " should be a sequence: " + type);
-             is_valid = false;
-         }
+             writeErrorToLog(
+                 log, acc_field, YAML::Node(YAML::NodeType::Undefined), "Wrong type, should be a sequence: " + type);
+@@ -670,7 +670,7 @@ bool applySchemaWithoutKeyCheck(YAML::Node&                     node_input,
+         bool is_valid = true;
+ 
          // If size defined in type (!=0), complain if different
 -        if (size != 0 and node_input.size() != size)
 +        if (size != 0 && node_input.size() != size)
          {
              writeErrorToLog(log,
                              acc_field,
-@@ -364,7 +363,7 @@ bool applySchema(YAML::Node&                     node_input,
-                                    folders,
-                                    log,
-                                    acc_field + "[" + std::to_string(i) + "]",
--                                   override) and
-+                                   override) &&
-                        is_valid;
+@@ -688,7 +688,7 @@ bool applySchemaWithoutKeyCheck(YAML::Node&                     node_input,
+                                                                  folders,
+                                                                  log,
+                                                                  acc_field + "[" + std::to_string(i) + "]",
+-                                                                 override) and
++                                                                 override) &&
+                                       is_valid;
          }
          return is_valid;
-@@ -375,7 +374,7 @@ bool applySchema(YAML::Node&                     node_input,
-         // If trivial type (no schema file)
+@@ -700,7 +700,7 @@ bool applySchemaWithoutKeyCheck(YAML::Node&                     node_input,
          if (isTrivialType(type))
          {
+             // null is not a valid string (yaml-cpp would convert it to "null")
+-            if (node_input.IsDefined() and node_input.IsNull() and isStringType(type))
++            if (node_input.IsDefined() && node_input.IsNull() && isStringType(type))
+             {
+                 writeErrorToLog(log,
+                                 acc_field,
+@@ -708,7 +708,7 @@ bool applySchemaWithoutKeyCheck(YAML::Node&                     node_input,
+                                 "Wrong type, should be " + type + " (found null value)");
+                 return false;
+             }
 -            if (not tryNodeAs(node_input, type))
 +            if (!tryNodeAs(node_input, type))
              {
                  writeErrorToLog(
                      log, acc_field, YAML::Node(YAML::NodeType::Undefined), "Wrong type, should be " + type);
-@@ -388,7 +387,7 @@ bool applySchema(YAML::Node&                     node_input,
+@@ -721,7 +721,7 @@ bool applySchemaWithoutKeyCheck(YAML::Node&                     node_input,
          else
          {
              YAML::Node node_schema = loadSchema(type, folders, log, override);
@@ -543,61 +934,162 @@ index 9812dba..25b0754 100644
  
              // Check node_input against node_schema
              return applySchemaRecursive(node_input, node_input, node_schema, folders, log, acc_field, override);
-@@ -413,8 +412,8 @@ bool applySchemaRecursive(YAML::Node&                     node_input,
-         if (node_input.IsDefined())
+@@ -770,14 +770,14 @@ bool resolveExpression(const YAML::Node&  node_schema,
+     }
+     else
+     {
+-        if (not std::isfinite(value) or std::floor(value) != value)
++        if (! std::isfinite(value) || std::floor(value) != value)
          {
-             // If VALUE defined in schema, complain if different
--            if (node_schema[VALUE] and
--                not compare(node_schema[VALUE], node_input, node_schema[TYPE].as<std::string>(), folders))
-+            if (node_schema[VALUE] &&
-+                !compare(node_schema[VALUE], node_input, node_schema[TYPE].as<std::string>(), folders))
+             err = "the result " + value_str.str() + " is not an integer (type " + type + ")";
+             return false;
+         }
+         // limits of long long and unsigned long long (2^63 and 2^64), to avoid undefined casts
+-        if ((kind == RangeKind::UNSIGNED and (value < 0 or value >= 18446744073709551616.0)) or
+-            (kind == RangeKind::SIGNED and (value < -9223372036854775808.0 or value >= 9223372036854775808.0)))
++        if ((kind == RangeKind::UNSIGNED && (value < 0 || value >= 18446744073709551616.0)) ||
++            (kind == RangeKind::SIGNED && (value < -9223372036854775808.0 || value >= 9223372036854775808.0)))
+         {
+             err = "the result " + value_str.str() + " is out of the limits of type " + type;
+             return false;
+@@ -787,7 +787,7 @@ bool resolveExpression(const YAML::Node&  node_schema,
+         else
+             node_result = YAML::Node(static_cast<long long>(value));
+     }
+-    if (not tryNodeAs(node_result, type))
++    if (! tryNodeAs(node_result, type))
+     {
+         err = "the result " + node_result.Scalar() + " is out of the limits of type " + type;
+         return false;
+@@ -817,13 +817,13 @@ bool applySchemaRecursive(YAML::Node&                     node_input,
+         // NOTE: copy constructed (not assigned), assigning a YAML::Node would modify the node it references.
+         YAML::Node node_spec = hasExpression(node_schema) ? Clone(node_schema) : node_schema;
+         auto       resolve   = [&](const std::string& key) -> bool {
+-            bool is_expression = (key == DEFAULT or key == VALUE) ? isValueExpression(node_schema, key)
++            bool is_expression = (key == DEFAULT || key == VALUE) ? isValueExpression(node_schema, key)
+                                                                   : isExpression(node_schema[key]);
+-            if (not is_expression) return true;
++            if (! is_expression) return true;
+ 
+             std::string err;
+             YAML::Node  node_result;
+-            if (not resolveExpression(node_schema, key, node_input_parent, node_schema_parent, node_result, err))
++            if (! resolveExpression(node_schema, key, node_input_parent, node_schema_parent, node_result, err))
              {
                  writeErrorToLog(log,
                                  acc_field,
-@@ -434,7 +433,7 @@ bool applySchemaRecursive(YAML::Node&                     node_input,
-             else
+@@ -854,13 +854,13 @@ bool applySchemaRecursive(YAML::Node&                     node_input,
+             // check VALUE and OPTIONS (only if passed type validation)
+             if (type_valid)
              {
-                 // check with corresponding schema file or trivial type
--                if (not applySchema(
-+                if (!applySchema(
-                         node_input, node_schema[TYPE].as<std::string>(), folders, log, acc_field, override))
+-                if (not resolve(VALUE) or not resolve(MIN) or not resolve(MAX)) return false;
++                if (! resolve(VALUE) || ! resolve(MIN) || ! resolve(MAX)) return false;
+ 
+                 // type to be compared with VALUE and OPTIONS (if derived type, BASE)
+                 std::string check_type = getCheckType(node_spec);
+ 
+                 // If VALUE defined in schema, complain if different
+-                if (node_spec[VALUE] and not compare(node_spec[VALUE], node_input, check_type, folders))
++                if (node_spec[VALUE] && ! compare(node_spec[VALUE], node_input, check_type, folders))
+                 {
+                     writeErrorToLog(log,
+                                     acc_field,
+@@ -870,14 +870,14 @@ bool applySchemaRecursive(YAML::Node&                     node_input,
+                 }
+ 
+                 // check if value is in OPTIONS
+-                if (node_spec[OPTIONS] and not isInOptions(node_input, node_spec[OPTIONS], check_type, folders))
++                if (node_spec[OPTIONS] && ! isInOptions(node_input, node_spec[OPTIONS], check_type, folders))
+                 {
+                     writeErrorToLog(log, acc_field, node_spec, "Wrong value. Allowed values defined in OPTIONS.");
+                     is_valid = false;
+                 }
+ 
+                 // check if value is inside [MIN, MAX]
+-                if ((node_spec[MIN] or node_spec[MAX]) and not checkRange(node_input, node_spec, log, acc_field))
++                if ((node_spec[MIN] || node_spec[MAX]) && ! checkRange(node_input, node_spec, log, acc_field))
                  {
                      is_valid = false;
-@@ -442,7 +441,7 @@ bool applySchemaRecursive(YAML::Node&                     node_input,
-                 // check if value is in OPTIONS (only if passed schema validation)
-                 else if (node_schema[OPTIONS])
+                 }
+@@ -893,7 +893,7 @@ bool applySchemaRecursive(YAML::Node&                     node_input,
+             // Load VALUE in case defined in schema
+             if (node_spec[VALUE])
+             {
+-                if (not resolve(VALUE)) return false;
++                if (! resolve(VALUE)) return false;
+                 node_input = Clone(node_spec[VALUE]);
+                 filled_key = VALUE;
+             }
+@@ -934,21 +934,21 @@ bool applySchemaRecursive(YAML::Node&                     node_input,
+                 // add node with default value
+                 else if (node_spec[DEFAULT])
                  {
--                    if (not isInOptions(
-+                    if (!isInOptions(
-                             node_input, node_schema[OPTIONS], node_schema[TYPE].as<std::string>(), folders))
-                     {
-                         writeErrorToLog(
-@@ -501,7 +500,7 @@ bool applySchemaRecursive(YAML::Node&                     node_input,
-                 // add node with default value (if parent is defined)
-                 else if (node_schema[DEFAULT])
+-                    if (not resolve(DEFAULT)) return false;
++                    if (! resolve(DEFAULT)) return false;
+                     node_input = Clone(node_spec[DEFAULT]);
+                     filled_key = DEFAULT;
+                 }
+             }
+ 
+             // checkSchema() only checked literal values against OPTIONS and literal bounds: check the rest
+-            bool filled_by_expression = not filled_key.empty() and isValueExpression(node_schema, filled_key);
+-            bool bound_expression     = isExpression(node_schema[MIN]) or isExpression(node_schema[MAX]);
+-            if (filled_by_expression or (not filled_key.empty() and bound_expression))
++            bool filled_by_expression = ! filled_key.empty() && isValueExpression(node_schema, filled_key);
++            bool bound_expression     = isExpression(node_schema[MIN]) || isExpression(node_schema[MAX]);
++            if (filled_by_expression || (! filled_key.empty() && bound_expression))
+             {
+-                if (not resolve(MIN) or not resolve(MAX)) return false;
++                if (! resolve(MIN) || ! resolve(MAX)) return false;
+ 
+-                if (filled_by_expression and node_spec[OPTIONS] and
+-                    not isInOptions(node_input, node_spec[OPTIONS], getCheckType(node_spec), folders))
++                if (filled_by_expression && node_spec[OPTIONS] &&
++                    ! isInOptions(node_input, node_spec[OPTIONS], getCheckType(node_spec), folders))
                  {
--                    if (not node_input_parent.IsDefined())
-+                    if (!node_input_parent.IsDefined())
-                     {
-                         throw std::runtime_error("node_input_parent not defined");
-                     }
-@@ -515,7 +514,7 @@ bool applySchemaRecursive(YAML::Node&                     node_input,
+                     writeErrorToLog(log,
+                                     acc_field,
+@@ -958,7 +958,7 @@ bool applySchemaRecursive(YAML::Node&                     node_input,
+                     is_valid = false;
+                 }
+ 
+-                if ((node_spec[MIN] or node_spec[MAX]) and not checkRange(node_input, node_spec, log, acc_field))
++                if ((node_spec[MIN] || node_spec[MAX]) && ! checkRange(node_input, node_spec, log, acc_field))
+                 {
+                     is_valid = false;
+                 }
+@@ -969,12 +969,12 @@ bool applySchemaRecursive(YAML::Node&                     node_input,
      else
      {
-         // if doesn't exist, we create it. If it should have mandatory fields, it will crash later.
+         // if doesn't exist, we create it. If it should have mandatory fields, it will fail later.
 -        if (not node_input.IsDefined())
 +        if (!node_input.IsDefined())
          {
-             node_input               = YAML::Node();
-             auto field               = filesystem::path(acc_field).filename().string();
-@@ -557,13 +556,13 @@ bool applySchemaDerived(YAML::Node&                     node_input,
+             node_input = YAML::Node();
+         }
+         // if exists, it should be a map (null is accepted and converted to map)
+-        else if (node_schema.IsMap() and not node_input.IsMap() and not node_input.IsNull())
++        else if (node_schema.IsMap() && !node_input.IsMap() && !node_input.IsNull())
+         {
+             writeErrorToLog(log, acc_field, YAML::Node(YAML::NodeType::Undefined), "Wrong type, should be a map.");
+             return false;
+@@ -999,7 +999,7 @@ bool applySchemaRecursive(YAML::Node&                     node_input,
+                                log,
+                                (acc_field.empty() ? "" : acc_field + "/") + node_schema_child.first.as<std::string>(),
+                                override,
+-                               node_schema) and
++                               node_schema) &&
+                            is_valid;
+             }
+         }
+@@ -1023,13 +1023,13 @@ bool applySchemaDerived(YAML::Node&                     node_input,
      if (isArrayType(node_schema[TYPE].as<std::string>(), size))
      {
          // If node not sequence complain
 -        if (not node_input.IsSequence())
 +        if (!node_input.IsSequence())
          {
-             writeErrorToLog(log, acc_field, node_schema, "Should be a sequence");
+             writeErrorToLog(log, acc_field, node_schema, "Wrong type, should be a sequence.");
              return false;
          }
          // If size defined in type (!=0), complain if different
@@ -606,28 +1098,73 @@ index 9812dba..25b0754 100644
          {
              writeErrorToLog(log,
                              acc_field,
-@@ -591,7 +590,7 @@ bool applySchemaDerived(YAML::Node&                     node_input,
+@@ -1049,7 +1049,7 @@ bool applySchemaDerived(YAML::Node&                     node_input,
+                                                          folders,
+                                                          log,
+                                                          acc_field + "[" + std::to_string(i) + "]",
+-                                                         override) and
++                                                         override) &&
+                                       is_valid;
+         }
+         return is_valid;
+@@ -1057,7 +1057,7 @@ bool applySchemaDerived(YAML::Node&                     node_input,
      else
      {
-         // check existence of key type
--        if (not node_input["type"])
-+        if (!node_input["type"])
+         // check it is a map containing the key 'type' of type string
+-        if (not node_input.IsMap() or not node_input["type"])
++        if (!node_input.IsMap() || !node_input["type"])
          {
-             writeErrorToLog(
-                 log, acc_field, node_schema, "Does not contain key 'type' which is mandatory for 'derived'.");
-@@ -668,8 +667,8 @@ void addNodeSchema(YAML::Node&        node,
-     if (node[key].Type() == YAML::NodeType::Scalar)
+             writeErrorToLog(log,
+                             acc_field,
+@@ -1065,7 +1065,7 @@ bool applySchemaDerived(YAML::Node&                     node_input,
+                             "Should be a map containing the key 'type', which is mandatory for 'derived'.");
+             return false;
+         }
+-        if (not tryNodeAs(node_input["type"], "string"))
++        if (!tryNodeAs(node_input["type"], "string"))
+         {
+             writeErrorToLog(log, acc_field, node_schema, "The key 'type' should be a string.");
+             return false;
+@@ -1073,12 +1073,12 @@ bool applySchemaDerived(YAML::Node&                     node_input,
+ 
+         // Validate with derived schema file
+         is_valid = applySchemaWithoutKeyCheck(
+-                       node_input, node_input["type"].as<std::string>(), folders, log, acc_field, override) and
++                       node_input, node_input["type"].as<std::string>(), folders, log, acc_field, override) &&
+                    is_valid;
+ 
+         // Validate with base schema file (after derived since it may complete the input node)
+         is_valid = applySchemaWithoutKeyCheck(
+-                       node_input, node_schema[BASE].as<std::string>(), folders, log, acc_field, override) and
++                       node_input, node_schema[BASE].as<std::string>(), folders, log, acc_field, override) &&
+                    is_valid;
+ 
+         return is_valid;
+@@ -1109,7 +1109,7 @@ void addNodeSchema(YAML::Node&        node,
+     if (node[key])
+     {
+         // existing specification or leaf (scalar or sequence) --> override (or throw)
+-        if (isSpecification(node[key]) or node[key].IsScalar() or node[key].IsSequence())
++        if (isSpecification(node[key]) || node[key].IsScalar() || node[key].IsSequence())
+         {
+             if (override)
+             {
+@@ -1143,7 +1143,7 @@ void addNodeSchema(YAML::Node&        node,
+     }
+ 
+     // relative path input case
+-    if (not parent_path.empty() and node[key].Type() == YAML::NodeType::Scalar)
++    if (!parent_path.empty() && node[key].Type() == YAML::NodeType::Scalar)
      {
          std::string value_str = node[key].as<std::string>();
--        if ((value_str.size() > 1 and value_str.substr(0, 2) == "./") or
--            (value_str.size() > 2 and value_str.substr(0, 3) == "../"))
-+        if ((value_str.size() > 1 && value_str.substr(0, 2) == "./") ||
-+            (value_str.size() > 2 && value_str.substr(0, 3) == "../"))
-         {
-             filesystem::path path_value = filesystem::path(parent_path) / filesystem::path(value.as<std::string>());
-             node[key]                   = path_value.string();
-@@ -681,7 +680,7 @@ bool isSpecification(const YAML::Node& node_schema)
+         if (isRelativePath(value_str))
+@@ -1156,11 +1156,11 @@ void addNodeSchema(YAML::Node&        node,
+ bool isSpecification(const YAML::Node& node_schema)
  {
+     // only maps can be specifications
+-    if (not node_schema.IsDefined() or not node_schema.IsMap()) return false;
++    if (!node_schema.IsDefined() || !node_schema.IsMap()) return false;
+ 
      for (auto required_key : REQUIRED_KEYS)
      {
 -        if (not node_schema[required_key])
@@ -635,7 +1172,23 @@ index 9812dba..25b0754 100644
          {
              return false;
          }
-@@ -703,7 +702,7 @@ bool hasAnyReservedKey(const YAML::Node& node_schema)
+@@ -1170,13 +1170,13 @@ bool isSpecification(const YAML::Node& node_schema)
+ 
+ bool isIgnore(const YAML::Node& node_schema)
+ {
+-    return node_schema.IsDefined() and node_schema.IsScalar() and node_schema.Scalar() == IGNORE;
++    return node_schema.IsDefined() && node_schema.IsScalar() && node_schema.Scalar() == IGNORE;
+ }
+ 
+ bool hasAnyReservedKey(const YAML::Node& node_schema)
+ {
+     // only maps can have keys
+-    if (not node_schema.IsDefined() or not node_schema.IsMap()) return false;
++    if (!node_schema.IsDefined() || !node_schema.IsMap()) return false;
+ 
+     for (auto reserved_key : RESERVED_KEYS)
+     {
+@@ -1190,7 +1190,7 @@ bool hasAnyReservedKey(const YAML::Node& node_schema)
  
  bool isSequenceSchema(const YAML::Node& node_schema)
  {
@@ -644,7 +1197,7 @@ index 9812dba..25b0754 100644
      {
          throw std::runtime_error("isSequenceSchema: the node does not have the key " + TYPE);
      }
-@@ -712,7 +711,7 @@ bool isSequenceSchema(const YAML::Node& node_schema)
+@@ -1199,7 +1199,7 @@ bool isSequenceSchema(const YAML::Node& node_schema)
  
  bool isSequenceSchema(const YAML::Node& node_schema, size_t& size)
  {
@@ -654,10 +1207,10 @@ index 9812dba..25b0754 100644
          throw std::runtime_error("isSequenceSchema: the node does not have the key " + TYPE);
      }
 diff --git a/src/yaml_server.cpp b/src/yaml_server.cpp
-index bb83cd5..079fe22 100644
+index eab06a3..232fdb6 100644
 --- a/src/yaml_server.cpp
 +++ b/src/yaml_server.cpp
-@@ -40,7 +40,7 @@ std::vector<std::string> YamlServer::getFolderSchema() const
+@@ -45,7 +45,7 @@ std::vector<std::string> YamlServer::getFolderSchema() const
  void YamlServer::loadYaml(const std::string& path_input)
  {
      // Check file exists
@@ -667,58 +1220,88 @@ index bb83cd5..079fe22 100644
          throw std::runtime_error("YAML file does not exists. Non-existing path: " + path_input);
      }
 diff --git a/src/yaml_template_generator.cpp b/src/yaml_template_generator.cpp
-index 71182a3..0382e3c 100644
+index 5e6dafc..c417e06 100644
 --- a/src/yaml_template_generator.cpp
 +++ b/src/yaml_template_generator.cpp
-@@ -27,7 +27,7 @@ int main(int argc, char* argv[])
+@@ -27,10 +27,10 @@ int main(int argc, char* argv[])
       */
  
-     // HELP
--    if (argc == 2 and (std::string(argv[1]) == "-h" or std::string(argv[1]) == "--help"))
-+    if (argc == 2 && (std::string(argv[1]) == "-h" || std::string(argv[1]) == "--help"))
+     // HELP (also if wrong number of arguments)
+-    bool help = argc == 2 and (std::string(argv[1]) == "-h" or std::string(argv[1]) == "--help");
+-    if (help or (argc != 3 and argc != 4))
++    bool help = argc == 2 && (std::string(argv[1]) == "-h" || std::string(argv[1]) == "--help");
++    if (help || (argc != 3 && argc != 4))
      {
+-        if (not help) cout << red << "ERROR: Wrong number of arguments." << reset << endl << endl;
++        if (!help) cout << red << "ERROR: Wrong number of arguments." << reset << endl << endl;
          cout << "--------- yaml_template_generator HELP ---------- \nCall it with:" << endl;
          cout << "yaml_template_generator schema_name schema_folders output_file" << endl << endl;
-@@ -44,7 +44,7 @@ int main(int argc, char* argv[])
-         return 0;
-     }
-     // Call
--    if (argc == 3 or argc == 4)
-+    if (argc == 3 || argc == 4)
-     {
-         filesystem::path current_path(filesystem::current_path());
- 
-@@ -54,14 +54,14 @@ int main(int argc, char* argv[])
+         cout << "'schema_name':    Schema to be applied (just its name, without path or extension)" << endl;
+@@ -55,7 +55,7 @@ int main(int argc, char* argv[])
          // schema folders
          std::string              schema_folders_input(argv[2]);
          std::vector<std::string> schema_folders;
--        if (schema_folders_input.front() == '[' and schema_folders_input.back() == ']')
-+        if (schema_folders_input.front() == '[' && schema_folders_input.back() == ']')
+-        if (schema_folders_input.size() > 1 and schema_folders_input.front() == '[' and
++        if (schema_folders_input.size() > 1 && schema_folders_input.front() == '[' &&
+             schema_folders_input.back() == ']')
          {
              // remove '[' and ']'
-             schema_folders_input.erase(0, 1);
+@@ -63,10 +63,10 @@ int main(int argc, char* argv[])
              schema_folders_input.pop_back();
  
              size_t pos = 0;
 -            while (not schema_folders_input.empty())
 +            while (!schema_folders_input.empty())
              {
-                 pos = schema_folders_input.find(" ");
-                 schema_folders.push_back(schema_folders_input.substr(0, pos));
-@@ -70,7 +70,7 @@ int main(int argc, char* argv[])
-                 schema_folders_input.erase(0, pos);
- 
                  // remove spaces
--                while (schema_folders_input.front() == ' ') schema_folders_input.erase(0, 1);
-+                while (!schema_folders_input.empty() && schema_folders_input.front() == ' ') schema_folders_input.erase(0, 1);
+-                while (not schema_folders_input.empty() and schema_folders_input.front() == ' ')
++                while (!schema_folders_input.empty() && schema_folders_input.front() == ' ')
+                     schema_folders_input.erase(0, 1);
+                 if (schema_folders_input.empty()) break;
+ 
+@@ -77,7 +77,7 @@ int main(int argc, char* argv[])
+                 schema_folders_input.erase(0, pos);
              }
          }
-         else
+-        else if (not schema_folders_input.empty())
++        else if (!schema_folders_input.empty())
+             schema_folders.push_back(schema_folders_input);
+ 
+         if (schema_folders.empty())
 diff --git a/src/yaml_utils.cpp b/src/yaml_utils.cpp
-index 1a57f9b..5593b6f 100644
+index 6cd6c89..1db6fa8 100644
 --- a/src/yaml_utils.cpp
 +++ b/src/yaml_utils.cpp
-@@ -126,7 +126,7 @@ void insertNodes(YAML::Node&              node,
+@@ -35,7 +35,7 @@
+  * and node2 are equal (tolerance 1e-9) as that type (false if they cannot be converted).
+  */
+ #define COMPARE_EIGEN(size)                                                                                           \
+-    if (type == "Vector" #size "d" or type == "Eigen::Vector" #size "d")                                              \
++    if (type == "Vector" #size "d" || type == "Eigen::Vector" #size "d")                                              \
+     {                                                                                                                 \
+         try                                                                                                           \
+         {                                                                                                             \
+@@ -48,7 +48,7 @@
+             return false;                                                                                             \
+         }                                                                                                             \
+     }                                                                                                                 \
+-    if (type == "Matrix" #size "d" or type == "Eigen::Matrix" #size "d")                                              \
++    if (type == "Matrix" #size "d" || type == "Eigen::Matrix" #size "d")                                              \
+     {                                                                                                                 \
+         try                                                                                                           \
+         {                                                                                                             \
+@@ -73,8 +73,8 @@
+         {                                                                                                             \
+             TypeName m1 = node1.as<TypeName>();                                                                       \
+             TypeName m2 = node2.as<TypeName>();                                                                       \
+-            return m1.rows() == m2.rows() and m1.cols() == m2.cols() and                                              \
+-                   (m1.size() == 0 or (m1 - m2).cwiseAbs().maxCoeff() < 1e-9);                                        \
++            return m1.rows() == m2.rows() && m1.cols() == m2.cols() &&                                              \
++                   (m1.size() == 0 || (m1 - m2).cwiseAbs().maxCoeff() < 1e-9);                                        \
+         }                                                                                                             \
+         catch (const std::exception& e)                                                                               \
+         {                                                                                                             \
+@@ -235,7 +235,7 @@ void insertNodes(YAML::Node&              node,
                                       "' bad extension, should be '.yaml', '.schema' or empty (assumed '.schema')");
          }
          // file does not exist
@@ -727,50 +1310,68 @@ index 1a57f9b..5593b6f 100644
          {
              throw std::runtime_error("In flattenNode: the file '" + path_follow + "' does not exists");
          }
-@@ -223,8 +223,8 @@ void addNodeYaml(YAML::Node&        node,
-     if (node[key].Type() == YAML::NodeType::Scalar)
+@@ -322,7 +322,7 @@ void addNodeYaml(YAML::Node&        node,
+     }
+ 
+     // relative path input case
+-    if (not parent_path.empty() and node[key].Type() == YAML::NodeType::Scalar)
++    if (!parent_path.empty() && node[key].Type() == YAML::NodeType::Scalar)
      {
          std::string value_str = node[key].as<std::string>();
--        if ((value_str.size() > 1 and value_str.substr(0, 2) == "./") or
--            (value_str.size() > 2 and value_str.substr(0, 3) == "../"))
-+        if ((value_str.size() > 1 && value_str.substr(0, 2) == "./") ||
-+            (value_str.size() > 2 && value_str.substr(0, 3) == "../"))
-         {
-             filesystem::path path_value = filesystem::path(parent_path) / filesystem::path(value.as<std::string>());
-             node[key]                   = path_value.string();
-@@ -236,11 +236,11 @@ std::string findFileRecursive(const std::string& name_with_extension, const std:
+         if (isRelativePath(value_str))
+@@ -334,7 +334,7 @@ void addNodeYaml(YAML::Node&        node,
+ 
+ bool isRelativePath(const std::string& value)
  {
+-    return (value.size() > 1 and value.substr(0, 2) == "./") or (value.size() > 2 and value.substr(0, 3) == "../");
++    return (value.size() > 1 && value.substr(0, 2) == "./") || (value.size() > 2 && value.substr(0, 3) == "../");
+ }
+ 
+ std::string findFileRecursive(const std::string& name_with_extension, const std::vector<std::string>& folders)
+@@ -342,9 +342,9 @@ std::string findFileRecursive(const std::string& name_with_extension, const std:
+     std::string folders_str = "";
      for (auto folder : folders)
      {
--        if (filesystem::exists(folder) and filesystem::is_directory(folder))
-+        if (filesystem::exists(folder) && filesystem::is_directory(folder))
+-        if (not filesystem::exists(folder))
++        if (!filesystem::exists(folder))
+             folders_str += folder + " -NOT FOUND, ";
+-        else if (not filesystem::is_directory(folder))
++        else if (!filesystem::is_directory(folder))
+             folders_str += folder + " -NOT A DIRECTORY, ";
+         else
          {
-             for (auto const& entry : filesystem::recursive_directory_iterator(folder))
-             {
--                if (filesystem::is_regular_file(entry) and entry.path().filename().string() == name_with_extension)
-+                if (filesystem::is_regular_file(entry) && entry.path().filename().string() == name_with_extension)
+@@ -355,7 +355,7 @@ std::string findFileRecursive(const std::string& name_with_extension, const std:
+                 for (auto const& entry : filesystem::recursive_directory_iterator(folder))
                  {
-                     return entry.path().string();
-                 }
-@@ -249,7 +249,7 @@ std::string findFileRecursive(const std::string& name_with_extension, const std:
+                     last_entry = entry.path().string();
+-                    if (filesystem::is_regular_file(entry) and entry.path().filename().string() == name_with_extension)
++                    if (filesystem::is_regular_file(entry) && entry.path().filename().string() == name_with_extension)
+                     {
+                         return entry.path().string();
+                     }
+@@ -368,7 +368,7 @@ std::string findFileRecursive(const std::string& name_with_extension, const std:
+             }
+         }
      }
-     std::string folders_str;
-     for (auto folder : folders) folders_str += folder + ", ";
 -    if (not folders_str.empty())
 +    if (!folders_str.empty())
      {
          folders_str.pop_back();
          folders_str.back() = '.';
-@@ -287,7 +287,7 @@ std::vector<std::string> getAllSchemas(const std::vector<std::string>& root_fold
-     std::vector<std::string> schemas_found;
+@@ -407,10 +407,10 @@ std::vector<std::string> getAllSchemas(const std::vector<std::string>& root_fold
      for (auto root_folder : root_folders)
+     {
+         // skip folders that do not exist (as findFileRecursive() and validateAllSchemas() do)
+-        if (not filesystem::exists(root_folder) or not filesystem::is_directory(root_folder)) continue;
++        if (!filesystem::exists(root_folder) || !filesystem::is_directory(root_folder)) continue;
+ 
          for (auto const& entry : filesystem::recursive_directory_iterator(root_folder))
 -            if (filesystem::is_regular_file(entry) and entry.path().extension() == SCHEMA_EXTENSION)
 +            if (filesystem::is_regular_file(entry) && entry.path().extension() == SCHEMA_EXTENSION)
                  schemas_found.push_back(entry.path().filename().string());
+     }
  
-     return schemas_found;
-@@ -368,14 +368,14 @@ std::list<YAML::Node> findNodesWithKey(const YAML::Node root_node, const std::st
+@@ -499,14 +499,14 @@ std::list<YAML::Node> findNodesWithKey(const YAML::Node root_node, const std::st
  
  std::string sequenceToString(const YAML::Node& node)
  {
@@ -778,7 +1379,7 @@ index 1a57f9b..5593b6f 100644
 +    if (!node.IsSequence()) throw std::runtime_error("sequenceToString is only for sequence nodes");
  
      std::string ret("[");
-     for (auto i = 0; i < node.size(); i++)
+     for (size_t i = 0; i < node.size(); i++)
      {
          if (i > 0) ret += ", ";
  
@@ -787,7 +1388,7 @@ index 1a57f9b..5593b6f 100644
              ret += node[i].as<std::string>();
          else
              ret += sequenceToString(node[i]);
-@@ -448,15 +448,15 @@ std::string getLowestElementType(const std::string type_str)
+@@ -588,15 +588,15 @@ std::string getLowestElementType(const std::string type_str)
  
  std::string getCheckType(const YAML::Node& node)
  {
@@ -806,16 +1407,16 @@ index 1a57f9b..5593b6f 100644
  
      return node[BASE].as<std::string>() +
             node[TYPE].as<std::string>().substr(std::string("derived").size(),
-@@ -466,7 +466,7 @@ std::string getCheckType(const YAML::Node& node)
- bool compareNodesAutoType(const YAML::Node& node1, const YAML::Node& node2)
+@@ -607,7 +607,7 @@ bool compareNodesAutoType(const YAML::Node& node1, const YAML::Node& node2)
  {
-     // Different types
--    if (node1.IsDefined() != node2.IsDefined() or node1.IsNull() != node2.IsNull()) return false;
-+    if (node1.IsDefined() != node2.IsDefined() || node1.IsNull() != node2.IsNull()) return false;
-     if (node1.IsScalar() != node2.IsScalar()) return false;
-     if (node1.IsSequence() != node2.IsSequence()) return false;
-     if (node1.IsMap() != node2.IsMap()) return false;
-@@ -475,9 +475,9 @@ bool compareNodesAutoType(const YAML::Node& node1, const YAML::Node& node2)
+     // Both undefined --> equal
+     if (node1.IsDefined() != node2.IsDefined()) return false;
+-    if (not node1.IsDefined()) return true;
++    if (!node1.IsDefined()) return true;
+ 
+     // Both null --> equal
+     if (node1.IsNull() != node2.IsNull()) return false;
+@@ -622,9 +622,9 @@ bool compareNodesAutoType(const YAML::Node& node1, const YAML::Node& node2)
      if (node1.IsScalar())
      {
          // try as int (1e3 == 1000 but strings are not the same)
@@ -827,16 +1428,16 @@ index 1a57f9b..5593b6f 100644
          // try as string
          return node1.as<std::string>() == node2.as<std::string>();
      }
-@@ -487,7 +487,7 @@ bool compareNodesAutoType(const YAML::Node& node1, const YAML::Node& node2)
+@@ -634,7 +634,7 @@ bool compareNodesAutoType(const YAML::Node& node1, const YAML::Node& node2)
          if (node1.size() != node2.size()) return false;
  
-         for (auto i = 0; i < node1.size(); i++)
+         for (size_t i = 0; i < node1.size(); i++)
 -            if (not compareNodesAutoType(node1[i], node2[i])) return false;
 +            if (!compareNodesAutoType(node1[i], node2[i])) return false;
  
          // all equal
          return true;
-@@ -500,9 +500,9 @@ bool compareNodesAutoType(const YAML::Node& node1, const YAML::Node& node2)
+@@ -647,9 +647,9 @@ bool compareNodesAutoType(const YAML::Node& node1, const YAML::Node& node2)
          for (auto node1_child : node1)
          {
              // key not found
@@ -848,7 +1449,7 @@ index 1a57f9b..5593b6f 100644
          }
          // all equal
          return true;
-@@ -518,11 +518,11 @@ bool compare(const YAML::Node&               node1,
+@@ -665,11 +665,11 @@ bool compare(const YAML::Node&               node1,
               const std::string&              type,
               const std::vector<std::string>& folders_schema)
  {
@@ -863,16 +1464,16 @@ index 1a57f9b..5593b6f 100644
  
      // array type --> call recursively compare
      if (isArrayType(type))
-@@ -533,7 +533,7 @@ bool compare(const YAML::Node&               node1,
+@@ -680,7 +680,7 @@ bool compare(const YAML::Node&               node1,
          // compare all elements
-         for (auto i = 0; i < node1.size(); i++)
+         for (size_t i = 0; i < node1.size(); i++)
          {
 -            if (not compare(node1[i], node2[i], getLowerElementType(type), folders_schema)) return false;
 +            if (!compare(node1[i], node2[i], getLowerElementType(type), folders_schema)) return false;
          }
          return true;
      }
-@@ -549,7 +549,7 @@ bool compare(const YAML::Node&               node1,
+@@ -696,7 +696,7 @@ bool compare(const YAML::Node&               node1,
  
  bool compareTrivial(const YAML::Node& node1, const YAML::Node& node2, const std::string& type)
  {
@@ -881,16 +1482,26 @@ index 1a57f9b..5593b6f 100644
  
      COMPARE_TYPE(bool)
      COMPARE_TYPE(char)
-@@ -600,7 +600,7 @@ bool compareNonTrivialSchema(const YAML::Node&               node1,
-         if (node1.IsDefined() != node2.IsDefined()) return false;
+@@ -748,15 +748,15 @@ bool compareNonTrivialSchema(const YAML::Node&               node1,
  
          // Compare if MANDATORY or if both node1 and node2 are defined
--        if (node_schema[MANDATORY].as<bool>() or (node1.IsDefined() and node2.IsDefined()))
-+        if (node_schema[MANDATORY].as<bool>() || (node1.IsDefined() && node2.IsDefined()))
+         // (expression MANDATORY cannot be evaluated here, considered as optional)
+-        bool mandatory = not isExpression(node_schema[MANDATORY]) and node_schema[MANDATORY].as<bool>();
+-        if (mandatory or (node1.IsDefined() and node2.IsDefined()))
++        bool mandatory = ! isExpression(node_schema[MANDATORY]) && node_schema[MANDATORY].as<bool>();
++        if (mandatory || (node1.IsDefined() && node2.IsDefined()))
              return compare(node1, node2, node_schema[TYPE].as<std::string>(), folders_schema);
      }
-     else
-@@ -615,7 +615,7 @@ bool compareNonTrivialSchema(const YAML::Node&               node1,
+     // IGNORE schema nodes (see isIgnore()) are not compared
+     else if (node_schema.IsMap())
+     {
+         // a scalar cannot be compared with a map schema
+-        if ((node1.IsDefined() and node1.IsScalar()) or (node2.IsDefined() and node2.IsScalar())) return false;
++        if ((node1.IsDefined() && node1.IsScalar()) || (node2.IsDefined() && node2.IsScalar())) return false;
+ 
+         for (auto node_schema_child : node_schema)
+         {
+@@ -768,7 +768,7 @@ bool compareNonTrivialSchema(const YAML::Node&               node1,
                                           ? node2[node_schema_child.first.as<std::string>()]
                                           : YAML::Node(YAML::NodeType::Undefined);
  
@@ -899,7 +1510,7 @@ index 1a57f9b..5593b6f 100644
                  return false;
          }
      }
-@@ -627,7 +627,7 @@ bool compareNonTrivial(const YAML::Node&               node1,
+@@ -780,7 +780,7 @@ bool compareNonTrivial(const YAML::Node&               node1,
                         const std::string&              type,
                         const std::vector<std::string>& folders_schema)
  {
@@ -907,8 +1518,8 @@ index 1a57f9b..5593b6f 100644
 +    if (!node1.IsDefined() || node1.IsNull() || !node2.IsDefined() || node2.IsNull()) return false;
  
      // Find schema file
-     auto path_schema = findSchema(type, folders_schema);
-@@ -670,17 +670,17 @@ std::string getZeroString(const std::string& type)
+     std::stringstream log_find_schema;
+@@ -824,17 +824,17 @@ std::string getZeroString(const std::string& type)
      else
      {
          if (type == "bool") return "false";
@@ -932,7 +1543,7 @@ index 1a57f9b..5593b6f 100644
              {
                  std::string string_ret = "[0.0";
                  for (auto j = 2; j <= i; j++) string_ret += ", 0.0";
-@@ -689,7 +689,7 @@ std::string getZeroString(const std::string& type)
+@@ -843,7 +843,7 @@ std::string getZeroString(const std::string& type)
                  return string_ret;
              }
  

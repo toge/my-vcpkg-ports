@@ -1,7 +1,7 @@
 {
   "name": "laz-perf",
   "version": "3.4.0",
-  "port-version": 2,
+  "port-version": 3,
   "description": "Alternative LAZ implementation for C++ and JavaScript",
   "homepage": "https://github.com/MeshInspector/laz-perf",
   "license": "Apache-2.0",

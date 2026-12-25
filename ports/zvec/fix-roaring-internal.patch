@@ -1,0 +1,30 @@
+diff --git a/src/db/index/column/inverted_column/inverted_prefix_correction.cc b/src/db/index/column/inverted_column/inverted_prefix_correction.cc
+index 6407a94..d8a5f7a 100644
+--- a/src/db/index/column/inverted_column/inverted_prefix_correction.cc
++++ b/src/db/index/column/inverted_column/inverted_prefix_correction.cc
+@@ -19,23 +19,11 @@
+ #include <type_traits>
+ #include "db/common/constants.h"
+ 
+-// Match the C++ container declarations in the pinned CRoaring amalgamation.
++// vcpkg の CRoaring ヘッダは roaring::internal のコンテナ構造体を
++// 公開しているため、ローカル再定義は行わない (レイアウトは同一)。
+ namespace roaring::internal {
+ using container_t = api::container_s;
+ 
+-// NOLINTNEXTLINE(readability-identifier-naming)
+-struct array_container_s : public container_t {
+-  int32_t cardinality;
+-  int32_t capacity;
+-  uint16_t *array;
+-};
+-
+-// NOLINTNEXTLINE(readability-identifier-naming)
+-struct bitset_container_s : public container_t {
+-  int32_t cardinality;
+-  uint64_t *words;
+-};
+-
+ static_assert(std::is_empty_v<container_t>);
+ static_assert(std::is_standard_layout_v<array_container_s>);
+ static_assert(std::is_standard_layout_v<bitset_container_s>);

@@ -2,10 +2,9 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO MeshInspector/MeshLib
     REF v${VERSION}
-    SHA512 2008a82bc5bb46c5388e9fca46d58867c537c8a5d4e0e15b9b27dd531a3151cc7545f673b20348aef44c16e05bdd973ee4264569d695810c5ce8f30d7a274e46
+    SHA512 06ddd3abdfcd58501b51246621b1add23ff72977aff98a1aba36908e2b6ffbec8fd81d93b4e13d8a3ac26714f1e412cd9702c35d3d872036e9db2770225a061d
     HEAD_REF master
     PATCHES
-        disable-warning-as-error.patch
         use-vcpkg-deps.patch
         fix-exported-include-dirs.patch
         fix-iosfwd.patch

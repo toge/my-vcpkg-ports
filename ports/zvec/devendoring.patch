@@ -104,7 +104,7 @@ index 72c7e78..ee66b18 100644
 +# RaBitQ: zvec 同梱の wrapper がパッチ適用と runtime dispatch 用
 +# rabitqlib_runtime のビルドを担う (apply_patch_once は utils.cmake で定義)
 +include(${PROJECT_ROOT_DIR}/cmake/utils.cmake)
-+add_subdirectory(thirdparty/RaBitQ-Library thirdparty/RaBitQ-Library EXCLUDE_FROM_ALL)
++add_subdirectory(thirdparty/RaBitQ-Library thirdparty/RaBitQ-Library)
 +find_package(utf8proc CONFIG REQUIRED)
 +if(NOT TARGET utf8proc)
 +    add_library(utf8proc INTERFACE IMPORTED)

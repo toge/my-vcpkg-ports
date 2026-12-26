@@ -20,12 +20,6 @@
     "external-glfw"
   ],
   "features": {
-    "assimp": {
-      "description": "Enable assimp model importer",
-      "dependencies": [
-        "assimp"
-      ]
-    },
     "external-glfw": {
       "description": "Use system-installed GLFW instead of bundled one",
       "dependencies": [
@@ -38,7 +32,11 @@
     "physx": {
       "description": "Enable NVIDIA PhysX physics integration",
       "dependencies": [
-        "physx"
+        {
+          "name": "physx",
+          "platform": "!wasm32"
+        },
+        "v-hacd"
       ]
     },
     "vulkan": {

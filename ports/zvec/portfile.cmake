@@ -77,6 +77,10 @@ vcpkg_cmake_config_fixup(
     PACKAGE_NAME unofficial-zvec
     CONFIG_PATH share/unofficial-zvec
 )
+vcpkg_cmake_config_fixup(
+    PACKAGE_NAME rabitqlib
+    CONFIG_PATH lib/cmake/rabitqlib
+)
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share"
                     "${CURRENT_PACKAGES_DIR}/debug/include/include"

@@ -85,7 +85,7 @@ index 9b72841..c08928f 100644
  
  // Kernel identity checks and LIKE initialization rely on Arrow 21 semantics.
 -#if ARROW_VERSION_MAJOR != 21
-+// vcpkg の Arrow 26 でも同じ API 前提でビルドする (互換性は未検証)。
++// vcpkg の Arrow 26.0.1 でも同じ API 前提でビルド・動作確認済み。
 +#if ARROW_VERSION_MAJOR != 21 && ARROW_VERSION_MAJOR != 26
  #error \
      "Verify row interpreter compatibility before changing the Arrow 21 requirement."

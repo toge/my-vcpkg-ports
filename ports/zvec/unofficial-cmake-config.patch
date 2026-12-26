@@ -2,7 +2,7 @@ diff --git a/CMakeLists.txt b/CMakeLists.txt
 index ee66b18..76c7780 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -359,6 +359,151 @@ if(BUILD_BENCHMARKS)
+@@ -359,6 +359,159 @@ if(BUILD_BENCHMARKS)
      cc_directories(benchmarks)
  endif()
  
@@ -71,8 +71,9 @@ index ee66b18..76c7780 100644
 +
 +set(_zvec_config_file "${CMAKE_CURRENT_BINARY_DIR}/unofficial-zvec-config.cmake")
 +file(WRITE "${_zvec_config_file}" [=[include(CMakeFindDependencyMacro)
-+find_dependency(glog CONFIG)
++set(GFLAGS_USE_TARGET_NAMESPACE TRUE)
 +find_dependency(gflags CONFIG)
++find_dependency(glog CONFIG)
 +find_dependency(roaring CONFIG)
 +find_dependency(RocksDB CONFIG)
 +find_dependency(Protobuf CONFIG)
@@ -95,6 +96,7 @@ index ee66b18..76c7780 100644
 +find_dependency(utf8proc CONFIG)
 +find_dependency(lz4 CONFIG)
 +find_dependency(antlr4-runtime CONFIG)
++find_dependency(rabitqlib CONFIG)
 +include("${CMAKE_CURRENT_LIST_DIR}/unofficial-zvec-targets.cmake")
 +
 +# consume-time fixup:
@@ -115,6 +117,12 @@ index ee66b18..76c7780 100644
 +                    list(APPEND _zvec_ll_fixed "sparsehash::sparsehash")
 +                elseif(_zvec_item STREQUAL "magic_enum")
 +                    list(APPEND _zvec_ll_fixed "magic_enum::magic_enum")
++                elseif(_zvec_item STREQUAL "unofficial::zvec::ailego")
++                    list(APPEND _zvec_ll_fixed "$<LINK_LIBRARY:WHOLE_ARCHIVE,unofficial::zvec::ailego>")
++                elseif(_zvec_item STREQUAL "unofficial::zvec::core")
++                    list(APPEND _zvec_ll_fixed "$<LINK_LIBRARY:WHOLE_ARCHIVE,unofficial::zvec::core>")
++                elseif(_zvec_item STREQUAL "unofficial::zvec::zvec_turbo")
++                    list(APPEND _zvec_ll_fixed "$<LINK_LIBRARY:WHOLE_ARCHIVE,unofficial::zvec::zvec_turbo>")
 +                elseif(_zvec_item STREQUAL "Arrow::parquet_static")
 +                    list(APPEND _zvec_ll_fixed "Parquet::parquet_static")
 +                elseif(_zvec_item STREQUAL "Arrow::arrow_compute")

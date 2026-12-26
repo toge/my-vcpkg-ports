@@ -8,10 +8,17 @@ vcpkg_from_github(
     HEAD_REF main
 )
 
+if("glaze" IN_LIST FEATURES)
+    set(GLAZE_OPTION "")
+else()
+    set(GLAZE_OPTION "-DCMAKE_DISABLE_FIND_PACKAGE_glaze=ON")
+endif()
+
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
         -DBUILD_TEST=OFF
+        ${GLAZE_OPTION}
 )
 
 vcpkg_cmake_install()

@@ -13,5 +13,13 @@
       "name": "vcpkg-cmake-config",
       "host": true
     }
-  ]
+  ],
+  "features": {
+    "glaze": {
+      "description": "Provide the frozenchars::glaze CMake target",
+      "dependencies": [
+        "glaze"
+      ]
+    }
+  }
 }

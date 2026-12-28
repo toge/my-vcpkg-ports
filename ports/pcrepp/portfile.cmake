@@ -1,19 +1,13 @@
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO toge/pcrepp
-    REF 613b73f3801cdddcb84e73aec767a3a4f9f578d0
-    SHA512 50468769c1a7d1d074cb23a4f6c64c87f93c2976642a374f4ebfa7379ab49e2e33bc63907ce4996cd19568913b19aea358d695642d4a81f13a6f710f42eddcc7
+    REF 21843870e598118a8a6d7960008149ffc595fc85
+    SHA512 e01aa9acaf2dc1589dc4e99e3a5f6e1b58b7354fdbeadfc8d9e536eab173ee49e7ce21774a9139d6218aa10b8a95e2a6b72968685e81f3e3a350a2b0296bb27c
     HEAD_REF main
-)
-
-vcpkg_replace_string("${SOURCE_PATH}/CMakeLists.txt"
-    "configure_package_config_file("
-    "write_basic_package_version_file(\"\${CMAKE_CURRENT_BINARY_DIR}/pcreppConfigVersion.cmake\" VERSION 0.1.0 COMPATIBILITY AnyNewerVersion)\nconfigure_package_config_file("
 )
 
 vcpkg_check_features(OUT_FEATURE_OPTIONS FEATURE_OPTIONS
     FEATURES
-        ctre    WITH_CTRE
         glaze   WITH_GLAZE
 )
 

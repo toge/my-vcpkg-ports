@@ -1,6 +1,6 @@
 {
   "name": "mstd",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "description": "Modern C++ header-only utility library used by pcre2cpp",
   "homepage": "https://github.com/MAIPA01/mstd",
   "license": "BSD-3-Clause",

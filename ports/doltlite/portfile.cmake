@@ -1,7 +1,7 @@
 vcpkg_download_distfile(ARCHIVE
     URLS "https://github.com/dolthub/doltlite/releases/download/v${VERSION}/doltlite-amalgamation-${VERSION}.zip"
     FILENAME "doltlite-amalgamation-${VERSION}.zip"
-    SHA512 7a2a631e3d1a1c02f52a3850158b37df3ed148f919fee96513988a5c722741a7ce2c5ca23801a36a42b074cd33e1c2c3c4258692f1561f073de79ee1975727a5
+    SHA512 7c3367082d07d88f11cb6399f28dfd7bb49bde7d32786f19e852be722db24c0d0060675de6b3950eece57ace0ace13c999f16d6559ece9603edd21597460e970
 )
 
 vcpkg_extract_source_archive(
@@ -33,7 +33,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH LICENSE_PATH
     REPO dolthub/doltlite
     REF "v${VERSION}"
-    SHA512 f2f56db0fe47bcfbddf7c1b00fffd21333f70f79a9b6f5d69dfdcc501effc921e8aa30efbb473ee8b5bb3f1f6d21e0c75a6062fc0128712ed9900d49546730dd
+    SHA512 be82b57c55c9ed6acfd0e49d8a03a8bc6c08fd1b7ab42b667117771dbaebaae58302c15b6eeaff751356d9eeba77732f1da650257629029406735a6b5d57b37b
     HEAD_REF master
 )
 

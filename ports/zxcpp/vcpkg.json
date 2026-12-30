@@ -1,7 +1,6 @@
 {
   "name": "zxcpp",
-  "version-date": "2026-04-23",
-  "port-version": 2,
+  "version-date": "2026-12-17",
   "description": "A C++ wrapper for zxc library",
   "homepage": "https://github.com/toge/zxcpp",
   "license": "MIT",

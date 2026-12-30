@@ -3,15 +3,16 @@ set(VCPKG_BUILD_TYPE release) # header only library
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO toge/yase-json
-    REF a9b020439fb48a8983ebb2d2eea5e7b501dda395
-    SHA512 cec1c3075bb13e3f9c48abe2c6dadd359bfd2d8858fd13a7f3236df142eb3a3e2a3c78ed0d1b9827070e96d32c1bdce2f50c8b307dd144bcc8a5f6d4b466973b
+    REF 796e5494172cb997391df9c816bc730a03e591e9
+    SHA512 7d533689e57645fa2f3916b2d4ee514c95756b3d538fa3d009db2e92a9e82c4b66be467bba68503250808bc3b7e1cbd4f3155292871f823c307d49846ddd7793
     HEAD_REF main
 )
 
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
-        -DBUILD_TEST=OFF
+        -DYASE_JSON_BUILD_TESTS=OFF
+        -DYASE_JSON_BUILD_EXAMPLES=OFF
 )
 
 vcpkg_cmake_install()

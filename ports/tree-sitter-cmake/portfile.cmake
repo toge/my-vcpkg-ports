@@ -7,7 +7,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO uyha/tree-sitter-cmake
     REF "v${VERSION}"
-    SHA512 b8b6c10f5a9a02aee690ac3289c4d4a47690d4c44fc2d59a78c7cc78c1346c87e5ee827e2cfa01a4bea37fbb48948da893ae2e63cbb9a84328fb2d08acce025d
+    SHA512 7c65a59229dbf6c8c6dd1f63cafbd80b0ce228aab91b5e272440614b05bea652d5f0e9c89b186c980fa73b1188feef450e56a77d515b0d292db4332b61a113b2
     HEAD_REF master
     PATCHES
         pkgconfig.diff

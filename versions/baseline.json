@@ -13,7 +13,7 @@
       "port-version": 0
     },
     "doltlite": {
-      "baseline": "0.51.20",
+      "baseline": "0.51.21",
       "port-version": 0
     },
     "emio": {
@@ -117,7 +117,7 @@
       "port-version": 0
     },
     "mstd": {
-      "baseline": "3.2.0",
+      "baseline": "3.3.0",
       "port-version": 0
     },
     "neonqr": {
@@ -189,7 +189,7 @@
       "port-version": 0
     },
     "tree-sitter-cmake": {
-      "baseline": "0.7.6",
+      "baseline": "0.7.7",
       "port-version": 0
     },
     "tree-sitter-go": {

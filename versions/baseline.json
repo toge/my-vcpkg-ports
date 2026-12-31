@@ -25,7 +25,7 @@
       "port-version": 4
     },
     "ffc-h": {
-      "baseline": "26.09.01",
+      "baseline": "26.12.01",
       "port-version": 0
     },
     "fpng": {
@@ -117,7 +117,7 @@
       "port-version": 0
     },
     "mstd": {
-      "baseline": "3.3.0",
+      "baseline": "3.3.1",
       "port-version": 0
     },
     "neonqr": {

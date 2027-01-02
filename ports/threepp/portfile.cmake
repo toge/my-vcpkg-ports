@@ -18,8 +18,6 @@ vcpkg_check_features(
     FEATURES
         external-glfw THREEPP_USE_EXTERNAL_GLFW
         vulkan       THREEPP_WITH_VULKAN
-        physx        THREEPP_FETCH_PHYSX
-        assimp       THREEPP_FETCH_ASSIMP
 )
 
 # threepp uses Catch2 for tests; disable them for port builds.

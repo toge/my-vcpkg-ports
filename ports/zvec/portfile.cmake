@@ -77,10 +77,6 @@ vcpkg_cmake_config_fixup(
     PACKAGE_NAME unofficial-zvec
     CONFIG_PATH share/unofficial-zvec
 )
-vcpkg_cmake_config_fixup(
-    PACKAGE_NAME rabitqlib
-    CONFIG_PATH lib/cmake/rabitqlib
-)
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share"
                     "${CURRENT_PACKAGES_DIR}/debug/include/include"
@@ -91,5 +87,6 @@ file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share"
 vcpkg_install_copyright(
     FILE_LIST
         "${SOURCE_PATH}/LICENSE"
+        "${SOURCE_PATH}/thirdparty/RaBitQ-Library/RaBitQ-Library-0.7.0/LICENSE"
         "${SOURCE_PATH}/thirdparty/snowball/snowball-3.1.1/COPYING"
 )

@@ -2,10 +2,8 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO MAIPA01/pcre2cpp
     REF "v${VERSION}"
-    SHA512 84d14768f9c369f2054e38bffebdbe72ace061d2d44acb34731ac9ac31076961c7cdd424e298becc474e35182dedf854a2ffaa943a3e952a52f031a80f16ac8b
+    SHA512 f4de0276e0bda62e1a389328a83baa525cea63390d55ee604132781079d4182ef36b2c22678d978d3691c46b152e0e19e796dcee707a1a38d5835f67ac856e29
     HEAD_REF main
-    PATCHES
-        fix-pcre2-targets-and-consumer-interface.patch
 )
 
 set(VCPKG_BUILD_TYPE release) # header only library
@@ -16,17 +14,18 @@ vcpkg_cmake_configure(
         -DPCRE2CPP_MSTD_EXTERNAL=ON
         -DPCRE2CPP_PCRE2_EXTERNAL=ON
         -DPCRE2CPP_BUILD_TESTS=OFF
-        -DPCRE2CPP_BUILD_BENCHMARK=OFF
+        -DPCRE2CPP_BUILD_BENCHMARKS=OFF
         -DPCRE2CPP_BUILD_COVERAGE=OFF
         -DPCRE2CPP_BUILD_DOCUMENTATION=OFF
         -DPCRE2CPP_ENABLE_CLANG_TIDY=OFF
-        -DPCRE2CPP_ENABLE_CXX20=ON
+        -DPCRE2CPP_ENABLE_CLANG_FORMAT=OFF
+        -DPCRE2CPP_INSTALL=ON
         -DPCRE2CPP_DISABLE_ASSERT_ON_RELEASE=ON
         -DPCRE2CPP_BUILD_EXAMPLES=OFF
 )
 
 vcpkg_cmake_install()
-vcpkg_cmake_config_fixup(CONFIG_PATH cmake)
+vcpkg_cmake_config_fixup(CONFIG_PATH "lib/cmake/pcre2cpp")
 
 file(REMOVE_RECURSE
     "${CURRENT_PACKAGES_DIR}/debug"

@@ -1,6 +1,7 @@
 {
   "name": "meshlib",
   "version": "3.2.1.282",
+  "port-version": 1,
   "description": "Mesh processing library",
   "homepage": "https://meshlib.io",
   "license": "MIT",

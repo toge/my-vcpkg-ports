@@ -32,8 +32,6 @@ vcpkg_cmake_configure(
         -DBUILD_TESTING=OFF
         -DMR_CXX_STANDARD=20
         -DMR_PCH=OFF
-        -DMRMESH_NO_GTEST=ON
-        -DMRMESH_NO_TIFF=ON
         -DCMAKE_INSTALL_INCLUDEDIR:STRING=include
         -DCMAKE_INSTALL_LIBDIR:STRING=lib
         # Build only the MRMesh core (geometry + basic I/O); drop heavy features.

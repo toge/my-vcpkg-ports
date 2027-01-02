@@ -1,6 +1,7 @@
 {
   "name": "pcre2cpp",
   "version": "2.0.0",
+  "port-version": 1,
   "description": "C++ wrapper around PCRE2 with CMake package exports and component targets",
   "homepage": "https://github.com/MAIPA01/pcre2cpp",
   "license": "BSD-3-Clause",
@@ -9,10 +10,7 @@
       "name": "mstd",
       "version>=": "3.3.1"
     },
-    {
-      "name": "pcre2",
-      "version>=": "10.47"
-    },
+    "pcre2",
     {
       "name": "vcpkg-cmake",
       "host": true

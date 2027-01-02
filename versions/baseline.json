@@ -182,7 +182,7 @@
     },
     "threepp": {
       "baseline": "2026-12-16",
-      "port-version": 0
+      "port-version": 1
     },
     "tiny-skia-cpp": {
       "baseline": "2026-07-04",

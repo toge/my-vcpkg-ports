@@ -1,6 +1,7 @@
 {
   "name": "threepp",
   "version-date": "2026-12-16",
+  "port-version": 1,
   "description": "Cross-platform C++20 port of three.js, a 3D library with scene graph, materials, lighting, cameras, and multiple renderer backends",
   "homepage": "https://github.com/markaren/threepp",
   "license": "MIT",
@@ -37,7 +38,8 @@
           "platform": "!wasm32"
         },
         "v-hacd"
-      ]
+      ],
+      "supports": "!wasm32"
     },
     "vulkan": {
       "description": "Build with Vulkan backend (headers + loader + VMA + glslang)",

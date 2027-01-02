@@ -6,6 +6,8 @@ vcpkg_from_github(
   HEAD_REF main
 )
 
+# Upstream supports Windows (MSVC/clang-cl/MinGW); this port is verified with
+# x64-mingw-static/dynamic builds and a Wine runtime check.
 vcpkg_cmake_configure(
   SOURCE_PATH "${SOURCE_PATH}"
   OPTIONS

@@ -158,7 +158,7 @@
     },
     "rtxui": {
       "baseline": "0.1.5",
-      "port-version": 0
+      "port-version": 1
     },
     "slothdb": {
       "baseline": "0.2.7",

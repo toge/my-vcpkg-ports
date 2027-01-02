@@ -1,6 +1,7 @@
 {
   "name": "snmp-pp",
   "version": "4.0.3",
+  "port-version": 1,
   "description": "SNMP++ is a C++ library for SNMP",
   "homepage": "https://www.agentpp.com/api/cpp/snmp_pp.html",
   "license": "BSD-2-Clause",

@@ -1,10 +1,14 @@
 {
   "name": "injamm",
-  "version-date": "2026-12-27",
+  "version-date": "2027-01-02",
   "description": "subset inja template engine for speed",
   "homepage": "https://github.com/toge/injamm",
   "license": "MIT",
   "dependencies": [
+    {
+      "name": "fmt",
+      "platform": "osx"
+    },
     "glaze",
     {
       "name": "vcpkg-cmake",

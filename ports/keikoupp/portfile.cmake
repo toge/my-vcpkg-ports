@@ -3,15 +3,16 @@ set(VCPKG_BUILD_TYPE release) # header only library
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO toge/keikoupp
-    REF c0892af885feb2de579d857e622900f085ffa11b
-    SHA512 2e370054e9e4195fc0459de13febc6fb3be79f3fab63d7ba63a96ba69c2fdca2c4d1ef56e3698317267d1b0e5eef66e2b27cadd8027bcd562e31605a4f23a83f
+    REF 49f38b7f543fdba75b616416128ffe7d6a1ab7d6
+    SHA512 6a2b080cefb96cfddfdf12f877fb95c6f8e8211867015246a94e70dc6cd40901463aecb74e6d52f930ad662bf343923084a008c17b268b1f12db9f2775238d50
     HEAD_REF master
 )
 
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     OPTIONS
-        -DBUILD_TEST=OFF
+        -DKEIKOUPP_BUILD_TESTS=OFF
+        -DKEIKOUPP_INSTALL=ON
 )
 
 vcpkg_cmake_install()

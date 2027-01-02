@@ -24,6 +24,8 @@ else()
   set(SYMBOLMESH_FLAG OFF)
 endif()
 
+# Upstream defaults MESHLIB_WARNINGS_AS_ERRORS to OFF; keep it explicit so
+# warnings never become errors on any toolchain/OS.
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
     DISABLE_PARALLEL_CONFIGURE
@@ -32,6 +34,7 @@ vcpkg_cmake_configure(
         -DBUILD_TESTING=OFF
         -DMR_CXX_STANDARD=20
         -DMR_PCH=OFF
+        -DMESHLIB_WARNINGS_AS_ERRORS=OFF
         -DCMAKE_INSTALL_INCLUDEDIR:STRING=include
         -DCMAKE_INSTALL_LIBDIR:STRING=lib
         # Build only the MRMesh core (geometry + basic I/O); drop heavy features.

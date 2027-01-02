@@ -1,6 +1,6 @@
 {
   "name": "txtchartpp",
-  "version-date": "2026-09-06",
+  "version-date": "2027-01-01",
   "description": "C++ header-only ASCII line chart drawing library compatible with asciichartpy",
   "homepage": "https://github.com/toge/txtchartpp",
   "license": "MIT",

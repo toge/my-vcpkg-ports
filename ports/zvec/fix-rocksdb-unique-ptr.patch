@@ -1,5 +1,5 @@
 diff --git a/src/db/common/rocksdb_context.cc b/src/db/common/rocksdb_context.cc
-index 259153a..c18e7e4 100644
+index 259153a..dd4e95a 100644
 --- a/src/db/common/rocksdb_context.cc
 +++ b/src/db/common/rocksdb_context.cc
 @@ -54,14 +54,14 @@ Status RocksdbContext::create(Args args) {
@@ -15,10 +15,26 @@ index 259153a..c18e7e4 100644
      return Status::InternalError();
    }
 -  db_.reset(db);
-+  db_ = std::move(db);
++  // db_ へは db->DefaultColumnFamily() 等を使い終えてから移す。
  
    // Create every column family with one CreateColumnFamilies() call, which
    // writes and syncs the OPTIONS file once instead of once per family.
+@@ -98,7 +98,6 @@ Status RocksdbContext::create(Args args) {
+         db->DestroyColumnFamilyHandle(handle);
+       }
+       db->Close();
+-      db_.reset();
+       return Status::InternalError();
+     }
+   }
+@@ -119,6 +118,7 @@ Status RocksdbContext::create(Args args) {
+     cf_handles_.push_back(db->DefaultColumnFamily());
+   }
+ 
++  db_ = std::move(db);
+   read_only_ = false;
+   write_opts_.disableWAL = true;
+   LOG_DEBUG("Created RocksDB[%s] with Args", args.db_path.c_str());
 @@ -211,7 +211,7 @@ Status RocksdbContext::open(Args args, bool read_only) {
      }
    }

@@ -2,7 +2,7 @@ diff --git a/CMakeLists.txt b/CMakeLists.txt
 index ee66b18..76c7780 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -359,6 +359,151 @@ if(BUILD_BENCHMARKS)
+@@ -359,6 +359,190 @@ if(BUILD_BENCHMARKS)
      cc_directories(benchmarks)
  endif()
  
@@ -53,6 +53,26 @@ index ee66b18..76c7780 100644
 +    )
 +endif()
 +
++# RaBitQ は EXCLUDE_FROM_ALL のため上流 install() が走らない。
++# zvec の export に必要な target とヘッダをここでインストールする。
++if(TARGET rabitq_core AND TARGET rabitq_fastscan AND TARGET rabitq_compile_options)
++    foreach(_rabitq_target rabitq_core rabitq_fastscan rabitq_compile_options)
++        set_property(TARGET ${_rabitq_target} PROPERTY EXPORT_NAME ${_rabitq_target})
++    endforeach()
++    install(
++        TARGETS rabitq_core rabitq_fastscan rabitq_compile_options
++        EXPORT unofficial-zvec-targets
++        ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
++        LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
++        RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
++        INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
++    )
++    install(
++        DIRECTORY ${PROJECT_ROOT_DIR}/thirdparty/RaBitQ-Library/RaBitQ-Library-0.7.0/include/rabitqlib
++        DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
++    )
++endif()
++
 +# snowball: EXCLUDE_FROM_ALL サブディレクトリ内の install() はトップレベル
 +# install で実行されないため、ここからインストールする
 +if(TARGET snowball)
@@ -70,9 +90,22 @@ index ee66b18..76c7780 100644
 +)
 +
 +set(_zvec_config_file "${CMAKE_CURRENT_BINARY_DIR}/unofficial-zvec-config.cmake")
-+file(WRITE "${_zvec_config_file}" [=[include(CMakeFindDependencyMacro)
-+find_dependency(glog CONFIG)
++file(WRITE "${_zvec_config_file}" [=[if(CMAKE_VERSION VERSION_LESS 3.24)
++    message(FATAL_ERROR "unofficial-zvec requires CMake >= 3.24")
++endif()
++include(CMakeFindDependencyMacro)
++if(DEFINED GFLAGS_USE_TARGET_NAMESPACE)
++    set(_zvec_prev_gflags_ns "${GFLAGS_USE_TARGET_NAMESPACE}")
++endif()
++set(GFLAGS_USE_TARGET_NAMESPACE TRUE)
 +find_dependency(gflags CONFIG)
++if(DEFINED _zvec_prev_gflags_ns)
++    set(GFLAGS_USE_TARGET_NAMESPACE "${_zvec_prev_gflags_ns}")
++    unset(_zvec_prev_gflags_ns)
++else()
++    unset(GFLAGS_USE_TARGET_NAMESPACE)
++endif()
++find_dependency(glog CONFIG)
 +find_dependency(roaring CONFIG)
 +find_dependency(RocksDB CONFIG)
 +find_dependency(Protobuf CONFIG)
@@ -115,6 +148,12 @@ index ee66b18..76c7780 100644
 +                    list(APPEND _zvec_ll_fixed "sparsehash::sparsehash")
 +                elseif(_zvec_item STREQUAL "magic_enum")
 +                    list(APPEND _zvec_ll_fixed "magic_enum::magic_enum")
++                elseif(_zvec_item STREQUAL "unofficial::zvec::ailego")
++                    list(APPEND _zvec_ll_fixed "$<LINK_LIBRARY:WHOLE_ARCHIVE,unofficial::zvec::ailego>")
++                elseif(_zvec_item STREQUAL "unofficial::zvec::core")
++                    list(APPEND _zvec_ll_fixed "$<LINK_LIBRARY:WHOLE_ARCHIVE,unofficial::zvec::core>")
++                elseif(_zvec_item STREQUAL "unofficial::zvec::zvec_turbo")
++                    list(APPEND _zvec_ll_fixed "$<LINK_LIBRARY:WHOLE_ARCHIVE,unofficial::zvec::zvec_turbo>")
 +                elseif(_zvec_item STREQUAL "Arrow::parquet_static")
 +                    list(APPEND _zvec_ll_fixed "Parquet::parquet_static")
 +                elseif(_zvec_item STREQUAL "Arrow::arrow_compute")

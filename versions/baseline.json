@@ -266,7 +266,7 @@
     },
     "zvec": {
       "baseline": "0.9.0",
-      "port-version": 0
+      "port-version": 1
     },
     "zxc": {
       "baseline": "1.1.0",
